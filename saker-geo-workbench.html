@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<title>SakerGEO · 私有化 GEO + SEO 增长工作台</title>
+<meta name="description" content="SakerGEO：装在自己电脑上运行的 GEO + SEO 监测与增长工作台。监测品牌在 AI 问答中的提及与引用，闭环管理发布回检、站点扫描、关键词与竞品分析，业务数据 100% 保存在本机。">
+<meta property="og:title" content="SakerGEO · 私有化 GEO + SEO 增长工作台">
+<meta property="og:description" content="让品牌在 AI 的答案里被看见、被引用、被信任。监测、比对、发布回检、报告，一条闭环走到底。">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111417'/%3E%3Cg fill='none' stroke='%23c79a3f' stroke-width='1.6'%3E%3Ccircle cx='16' cy='16' r='9'/%3E%3Ccircle cx='16' cy='16' r='4.5'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='1.6' fill='%23c79a3f'/%3E%3C/svg%3E">
+<style>
+:root{
+  --paper:#f5f3ee;
+  --paper-2:#fbfaf6;
+  --card:#ffffff;
+  --ink:#111417;
+  --ink-2:#2b3137;
+  --muted:#6b727a;
+  --line:#e1dcd1;
+  --line-2:#eeeae1;
+  --gold:#b3862e;
+  --gold-d:#8d671f;
+  --gold-soft:#f3e8cf;
+  --ok:#2f7d5b;
+  --ok-soft:#e8f2ec;
+  --warn:#a15c16;
+  --warn-soft:#f8ecdc;
+  --dark:#121518;
+  --dark-2:#1a1f23;
+  --radius:18px;
+  --radius-s:12px;
+  --shadow:0 1px 2px rgba(17,20,23,.05),0 18px 46px rgba(17,20,23,.08);
+  --shadow-s:0 1px 2px rgba(17,20,23,.05),0 6px 18px rgba(17,20,23,.05);
+  --nav-h:66px;
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong",SimSun,serif;
+  --sans:"PingFang SC","Microsoft YaHei","Source Han Sans SC","Noto Sans CJK SC",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Code",Consolas,"Liberation Mono",monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav-h) + 20px)}
+body{
+  font-family:var(--sans);
+  background:var(--paper);color:var(--ink);
+  font-size:16px;line-height:1.78;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  overflow-x:hidden;
+}
+img,svg{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+::selection{background:var(--gold-soft);color:var(--ink)}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+.mono{font-family:var(--mono)}
+section{padding:clamp(66px,8vw,98px) 0;position:relative}
+.kicker{
+  display:inline-flex;align-items:center;gap:9px;
+  font-size:12.5px;font-weight:700;letter-spacing:.16em;color:var(--gold-d);
+  text-transform:uppercase;margin-bottom:16px;
+}
+.kicker::before{content:"";width:24px;height:2px;background:var(--gold);border-radius:2px}
+h1,h2,h3,h4{letter-spacing:-.01em}
+.sec-h{font-family:var(--serif);font-size:clamp(27px,3.3vw,38px);line-height:1.32;font-weight:700;margin-bottom:16px}
+.sub{color:var(--muted);max-width:660px;font-size:16px}
+.center{text-align:center}
+.center .sub{margin:0 auto}
+.center .kicker{justify-content:center}
+.center .kicker::after{content:"";width:24px;height:2px;background:var(--gold);border-radius:2px}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:44px;margin-bottom:44px}
+.section-head .sub{max-width:430px;margin-bottom:5px}
+.section-head > div{flex:1}
+
+/* ---------- Buttons ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  padding:12px 23px;border-radius:12px;font-size:15px;font-weight:600;
+  cursor:pointer;border:1px solid transparent;white-space:nowrap;
+  transition:transform .15s,box-shadow .15s,background .15s,border-color .15s;
+}
+.btn:active{transform:translateY(1px)}
+.btn svg{width:17px;height:17px}
+.btn-dark{background:var(--ink);color:#fff!important}
+.btn-dark:hover{background:#080a0c;box-shadow:0 8px 22px rgba(17,20,23,.22)}
+.btn-gold{background:var(--gold);color:#fff!important}
+.btn-gold:hover{background:var(--gold-d);box-shadow:0 10px 26px rgba(179,134,46,.34)}
+.btn-ghost{background:var(--card);color:var(--ink);border-color:var(--line)}
+.btn-ghost:hover{border-color:#cfc9bb;box-shadow:var(--shadow-s)}
+.btn-sm{padding:8px 16px;font-size:14px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
+
+/* ---------- Nav ---------- */
+.topbar{
+  position:sticky;top:0;z-index:100;height:var(--nav-h);
+  background:rgba(245,243,238,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--line);
+}
+.topbar-in{max-width:1160px;margin:0 auto;height:100%;padding:0 24px;display:flex;align-items:center;gap:24px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;flex-shrink:0}
+.brand-mark{
+  width:35px;height:35px;border-radius:10px;flex-shrink:0;
+  background:#fff url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAArlklEQVR42u19eZwdVZX/99xbVW/pPftOyAohOCo7gzY6BhJFRzHdCMhAhjFxhiAqoqMMdpoRWRRE2YMgAwbGbtFxwYkj46QBcYEAQgjZCQnZO0lv7/Vbqu75/VHbvfUaxR8JkPiun2DS/fp1vbrnnuX7/Z5TQHVVV3VVV3VVV3VVV3VVV3VVV3VVV3VVV3VVV3VVV3VVV3VVV3VVV3VVV3VVV3VVV3UdVosOtw/EYFrStsT4XEuWLOHoAxNxddurBk3hHwZTW1ubYGbSv169YYfY6ujokK2trd4D9z7w7o2b1n+qP5fLNzTWN9Vks5snT5nxPzU1KVVXV1c+9thjt9bV1eUAlKWUrlKqemIOiw9ChCuu+NIX1q7b+LVXXt0qUrZtsx8TlBSiLKWEJSUA9rLpDFtCIOU4nK3JviwsmZ006cif1jfWbUqlHG/UqMadqVTjxtmzJ+zK5XI49tiT9wLwhBDMzFUDeNvFfeaaz3/+i9c+/8KqS/sG+grptCNdjwUxQBKKQGASHjEzM2wGewLkeqxqCIBSCsx+fiClBX+XFTt2CpaUsAQNZNJpd9iI4StGNA3rSWdSavTo0c9m0rU7ahsyrwpR2NbdvaF34cIlRSLyqgbw5lw3CyFwTfs1712zbt3DL61fP8xJOUUikVHKA4NBTGBiAAQBAQYDpEAQAASIGCC4BAKzIiJymYiJmRWzpZRy2WPJxA4zQOHtYgDMkFJCSAkhCHXZGsx+xzH/PfXoyZ+ZNnHaq+973/sKyeutGsCBPfWZr3zl3/7pxdVrv/Pq9u2D9fW1cF03AwKIBRR7IKLwtQARiACwvxe+WVAQPqL3DL4e7Baz/xpiRUSKiDwCiEEQIMVgT4GF5ylSnodyqZQeMWwkZsyY9ttJk45YWFPjbLvkkkv2a2HjbWcIh4wBtLW1ifb2dgUA119//cwdO/a0P/f8qnMKxXxPOuU0eJ5HgAAIYIZxn8NN9Q0iNAB/c5kBQdGhBsAgosgAojsUvAkFX2bTGkFEEAKe56p8oVCoGzF8JCZOnLB5+rRp/9jXt2/DDTfcsLVcLld8lrd6yUNp85mZenoG5q1fv+m3zz7/3GwnJfulJRtcT5F/nkWwYRzZNhGBKHT3vgEQUXCyKfISFH1PqxMpsAyI6Gco8iSRmwCRAAAoxQJAKpVOlYvFQm7Llq0jd+zYdVGxVLq0taX1laP+5h25Pz6zct+vf/1rDj9XV1cXVz3Aa7t5In9n1H333Tf16af/ePbLmzffsHPXzkJDQz3KrpcGqyjOgxFsBgFQwQf0N9o/8YFpcBAJUHHAY+9BADGFbxt8iYFgswGOXsuhbTFDMYMFICAgBZU91x0cyA9mGuoa7GHDG3MzZ866hEk8d92/X/UiEbkA0NLSIjs6OtRbAVK9bQ2gpaVFdnZ2egCwePFnP1AYLNz50tp1Uz1wT8qW9R57gkiGOxbvoqDAtQebCAoifrSvcQZA+vYDFTEjyBIUc/jPwEMIgBnh/0JD8b9G8ffYfyPLEmXP80q53GC6rrZejhs7xh03ftzXHAu/uPbaa58JK4fm5mZrxYoV3ptpCG9LA1i4cKG9dOnSMjPXL1x42Qe79+566OUtm1FfV98LqAZPeRDRSTexAIQbHsVsLREME77w29omB2fZNJjAk/h5gvC/SprXCGK//34cpgOBpRGgGEqpyJikFB5Y5XK5nFVTU5cdM2pUf1Njw80NjY2PX3/9158kolz4+e+66y73zTAEeru5/OnTpzsbNmwofvf229/13Or1l63bsOHCffv35mtqMpbnsYOgqAOZJ58ERRsQn2w9WGteQduwMLZz0hNoXoDBEMHOR4YU/Tv8GkcGQfprOTan8D2lJVh5Xv9gvmClnFR27NixaGhqumfciOE/u/qaq/+biEpvliG8bQwggHIZgFr8z4vP3tfbd90rW7dO99jtcexUg1IqCOfkB3AtIw+DOgVHPC7y9BdBi91xsRd6gejfMOO+HjuitwrLysBwIo+DSo8QeYrw2jSjIEGeEJQf6M/b6VQ6PWbMKKTT6e+OnzBhxQ3Xfq0zMISDWjq+LaqAtrY2Z/HixS4z0+7d+z/1ypZX/mPbzu0jhEU527LrlWISREE2LiCCOB9uFkFEuRkHp1qQ6dbNo62FDAZICOg+w99cRCGDNPAHuncJDTIINfG3zP0SpBtmHJqYWbBCKp1OSSEx2L2nW+UGCycWBgfP/sl//WTy/HNaG3/zxBPPHky+4i33AM3Nzemurq7Crx55ZEbHT37+5Y0vv3xR/0Cfm0mlPTClVFBmxSc1juP6dhLF9TlRgAJqJzA8vhQYDGCGgSieY+jEkDl0NIGr1w2AY2Nj5hg+iEpGrsAVdFsKw4i0hFIK+cHcgFNTW+vUZWsxZfr07z35+P8tWrlyZfmwMoDA5VsAilf+61fP2bj55S9u37Xz3aVyKW85tgOlLArg2/BmCqIKkCd5RyMwR1CUlYcbRxyjOcR+Mh/Wg7Gn0I98nDAaGQWrIAnVvUxoAABz6IE4eL1/bUJLMMn4LBT8nALAkIKYgYHenj6aPn167SfPa33H2Wef/cLBIKLEW+TyrdbWVk8KKn7u8i9e/OwLzy/duv3Vd7vl4oBtWRnyPCvcFhElaiFUy1p8JjAU9BtDwWZQQO9ThPrBr+FD8CcIKdEOc4gPKjCr4CRrJ5c5SvaEhhZx9Fti0EmIwFNo1UeIESCqFsiEqhG4GCi4niJPcd3wkcPkK69sLq9Zs36hUuqghOs3PQdoaWlxbr/99nL3li3j+4reHc8+9/xlufxArZQ0KKRVw0qRkP6NDBOt6KRRmK5R7D9VkHkLUYHqma7WfydBpoMPjUrP7ENjCEv+KPEMPQtR+E9ASziNbIPNXIKjOE6BN0AUQvTKgkgGn53BnrIVq3KpUDp21arnv9nV1eUd0h5g7ty5qc7OzlJ7+9dP+uyVS3754osvne8pN2XZUglhZZkZQojgssjMyMPzymZNHxuDf4qIfeBGsYpz+7BMM7xHfBpjM+MIxIn2kCmGD/U8RP+jpQ6h4QghYu9FMewcVQnEUSJrGC7FFqoYSKdT3vbtO+uOOmr6vEC1dEh6AAFAbNiwoXz11dd89A9Prbx/d/euqZ5XzlmWbYNhAQwhyMiyo5MbnTg/IRT6qRFxRkhaRkiamya9REhAfhT9N47xpG9WAvTxk00tGTWuN4aRyEhQ/fwFidOuXx8hDlkUQtu+B7ELxSK7Ze9dZ531wdsOOQ/Q1tYmAHDKcbwlS66+5n9XPH5ff3/fSGavJC1Zw0pZ8Q0hA5dTiuMaXkvGdNxez4sU+QwAc1jf82uU0WzEFG2fo42PkzyCFAQZ/UITXKooFeJ6wLg41gyOgpJQsQIrDaMO35OF7vEo5djFdes3HrV79+4xh5oHoK6uLl715JPDPLK7Hv/dHz4myLMUsxDCsnWa3D/JVFGjhF5AP0Gk+V/SjCMEgnW/TBXvR7GZUSJWG9+LvUKhDLhMsKSfQxAYKrABP2SFHDSblYnxS/ztF1oOQxE2oNW0xBGqGV6DkIT+/n7Z0917ctdj/3fvgWQRrYON7t5/993Trrv97t+t3bCuKZ1OlxQrWxDJsCbXs+EISUOMmEXxnYaAc8LvG/h+UPZxzOuHhqbzANqR19yyqSJQAQM4eQSh7Cps7QY8BiyL4FjsZ/usNMMl7eQH16U4MlbBIUfJCawoyUmaS3ls25ZVfGH16hOYuYmI9h+oDTqoBnDvXfee8IMf/2xFd2+3SKccZnCKgh1jAgQoQPBoiA9PxtFm5kS2FW6aqETfiBNgjhYKAlUQDQEi6VCxFISiItSmgI++28OkEYwXtxI27gbW7AB29xLyHmBZgGPDDxHRrxJRja/CyiUIHSKip5WRCxhGGCBacTLKsB2nvL93v9y2bUMtgP0HCiI+KAYgpcCNN377sgd+0PHNwULedRwnxWB/+4SogMKI9NqMoqydkqWctkkRLVuxycEtUz7SE7pTCmJ++F6ciDWCNEIouB7PZTQ1AQ1ZAOxhxjjCMRMZc0oCO3sk1u0A1u4kvLqPMeACUhIciyADlIm19DIqPER8LXH6mYS2fKSKVfx1t1xOjxoxsmfixBlb8Rop7dvCADo6Opx16zde0/mjH3+BWQ1YtqyNoFiSBmsGnUIlDcghA5/RkYA/CWL6DGx82hmhANTcdRW47bhQII0lNGgj2JJgC8D1BIploEyAkIxJIz1MGS3wdy5hx35g/S4OjAHIFf03syQgjQwzxhhCT8QGlQ2NTAqiCDOEtFxXla2Uk9r5y1/+ctycOXP2EFE5AVC+9VBwW1tb/d69vT94+pln59q27GNwfXRKSRdh0p+/lBB815i6yteZp54iHJAjgIcQ1/GUiPfQqNvIaAKrk5LRXwAmDwMubvZQm1EYLAauPuAmPFYQ8E+9bRNcJbC7X2DjDsZL24Ft+xj5MoauQEwmQwtF+sFg/btwPRfDGofhne98xyNHTp54ycUXX7yViNQbMYIDYgCBpEl8etGlm1Y+88wEK231E6iGiIQQIvELQ2DEgHcqLiUu5TCEAbBB3zIMjMb3HCp5lk0VMHNMMpn8AgWlH2OwxMjawIL3KMwY72H/AMMJMAkSIiJ+/C4CghR+PpCSfujZM0BY+iiwq5+RtgFPDWG0IRyslJbjsHYIjJSHPdctlEtuZtzYMd6pp574xT179nz/pptu2h1A1/SXagfeMA7AzNTZ2em9uGnT2D07d+2oqanZaJFVJ4UUyvPMk0ohsqeCD5SM4frJYCMxg8bFs46pQ0P5OP4TYutklIPav8msPpIaAWYgbTP68ozntvi1uS0JKkhewzqQwJBEsKV/bYUCoyenoFhh4w6FnX0KKQnE+2soSsEBajnUWQy1jj6NRGBmkpaVqanLFnfs2ZV75BeP3rhl666V3/vesmPCzQ9wl7eODWRm52tXX3Pdb3//9JxSqTg9XyykpIjdbHyyhZYHxO6XkspN0g5CoqiPDSFE4EiTdOm8v4g3mUz4FQG7F3qEuFwkkGAUywqOAM47FThxiof9OYanyEfrwtACGTGBtiDUZAhrtgN3PspQJOBY5FeDwYcL+f2QEQyTPl2vGBt+kEyyZvIcEFKE/sFcoWbU6FHlk0854Uvvb26+97TTTuv/S2TndAA3nlpbW+3Ozk4XgHJsG5csvGT3Y08/VV+bzaZ8Kw947wA84UQMZD05S3zgUPZFiVKwQv9HGsVLOuzqs3HCOPlkvH8kBNWMVQogX1RoyhLOPRk4eoJC2WW4yj/V4euF8BNGAYFVrzIefFJhoETIOASPExhGYGwhQcQ6olwRztlHBsnMC0KPKAWVBovFQlNDY/2Mo6Z9b+yRI7905WVX7tFFtW+2ByA6/XT5pZP/dt4zzz7308HiYE6QqDEy/Qodnn6aWTMCMpI5JoaI6n4zduvCjCiuVnxYv/6mmFY0kWEYAJxPyACwAiPIWoT3H8N41xEKDVmGJQlC+DV/0WN09wJPbyKsWKPAJJCyY97AVBP516KgAv4phIiDg8HKlDmAAFLx37Wjw4ohLeEVCqW+hrr6piOOnPCDsy6Y96mPnvbRfFtbG/85T3DAy8DW1lbBK1Y45533D/f39PeVsmknq6LNZ+iqXdZCIgXlmU7csFY9hJSsrvcjo0oImDiKYVTSBZmIw4pZW5BWPsY3VccPXMXIpgSKLuPHKxm/XU+YMpIwsp5gW4xCGdjVw9iwG9gzwKjPSr90VCYVzWaeGTGNzBxR3QylqVUQfEaODImTCAYRPKVkOpOu6+vvHdi4UZ3z6A8fW8vM1x1//CI3cDf8pnEBq1ev5t79+RtWvbTqPelsxlMe27GEm7S6mwx5HQcUKhFprljX5pH2x3RgZnavy8PNdi+9v0sghKZiQySqvMXheysGLAmkHYG+ArCpW2DtDsKa7QJrthO29QgoEmjICBATVKg90HmnMAnksHdBDQmGmfJzUzlk5EBAIE4hMCthOxYGc/lisVg+cf3mV/74n8uuf6ll1jFydWcnH3Q2MOCqrWXLOk5ZvWbNZ6VlD3plNx02aXCQXccnXBkfJPQQod5OP8n6TTD+PwL544pAh1E5UtlooSK4aRy9Z4wQRvE1uk5hUL1KAZ7HyKYIw2sJDTWMuhqgqQ4YVgdkbIKn/M2PSjqKP5sKJF8xSBULXGJXrwPcYX7hk2X+ARGR2wwlZuFsE89VTjrtoHtvd/b5Z/941TXXfH1GZ2ur19LSIt8MOpgAuI8++ujSnv6eHAlkDNkFm5sTxzjlay3YYFPjwtc4nVpnjsbuxHFW0+MrBQq9KQfUMgAVXlHE7bMRhiJ1D0eHNYCWY2/geoySx/AUoJRfFbhuwPsQQEFsV1op618Hxa6AwyLS/6YgTZ4SeAohKLFVcVLrt7treRAj9DxZKZDrHxg4ftOrO/+BmeWsWbMOrgdoa2sTRKSu+te2L6xdv352ynEEK5Y+COSHIBElfio+0VF5p2XrTH5/nQ7d6N3VDMRMIoJePTaEF6GIx/cIKko2leKIoONErwBpFYDQy1II6CllGF5EpCmM6WwKSC4d5o4yiaBBNTQKplhfWBESDeWTpm1kjoSjTLEiSsfUlGI4qVR6b3d3sb+n57w77713dnt7u3otfOANG0Dgqi1mbnx21fNLQCh4rNJJ2JcNBsa/EYq1ip0QuWzSSp5on1TICKo4CURcKSAUh3IsreLIKeilIxkVFoWVBiGBHpgkUyRMhYquT4gkqhl6MjI4BhhdSMG5jzQgMWxtdqMkm1m0sBI2moADzaLuDQiu66VSjlXs6+k78slfP/5OAGhvbz84VcBXv/pVq729vbRty84Hd+/d61hS+Air/58oKWMO3W9Mj1KQ7VJifgJHSh3/5kfACeKuII5YOxWcbkT8f+hVDJm3RgQRYgWvzhdwkO15ZMq+9XYy4oSwIPAYbEDR4etC0CbsQwig5wj0okDB5Ns1a4Yf8xYJgCy4P0QmZBT+RYDgsYLl2KKnt4cnThp/CjM/TEQDOhdyQDxAW1ub1d7eTt/+1rc+u3Hz5o9LCQGCRVpxocdu303qXw82kHQZJsfdOMGJIjLFlQa/z34rtv7hFKuIYYxKSdIgZt3FUkTYB2oijruLYbrc0JUzMyrPKkcaNR211DEJnesXQahTmvw8lJHrsjgYnEjsVVSAG4TQN3H8eyQRpKBUoVhQxWLpQ//xH9+dAgDz58+XBywEEBF27NhBmWym/Nsnn7qk5JbKoZaOKMn4UQJ10oleCogbBUNrG34JiKXSUbwW5gZopVOI/1NE7VOF3pCg9fWFGxLxA8JA7BB4HdJiUQw6aSbAet4Rf4uYKnWBrCKXH6qXlPKSUqVAPJAo/UjLLfSsOayegt+jFFuWJcs9vf0TVjyxcsQBTwLnz5/vLF26tPzpiz/9vW07d032lEdCWCK8wMQMFf1IIJR9RzcrYeEUlXAah0QafRt8L1TXhCKLMCeIEy8YCRzCaSFhEqZpxVg3CIMgGoqFNDECHbZGArBhMj2QjwDG4TDyeEQxXkHmNRu8hgZVIzLY2DNycA3sMUnbKpfKZezetcs5oAbAzAKA98wzz5ywZv2Gj7hwLSGEYFYEFmaiNYTkCWFyp8JjQzHTp5E6ccuUhqaFRE0ymUtsoH7y9bBHelOHhj34rljbXI61iWHHkLHtFNPOESPJrBFRhAqHxwYQCGaFkCMZGr42IeI4D0KkPTRgKworAg5BIuGVCijkBuhAQsFERJKIyvDENf2D+SYCyiSEHcsiOeiPC4Y2qZBxizX+FFQGUXKlkTixEARGEmQo7rXeOr2zh4Nyz6ihaQgnlCSDkPC2ggCl4tbuyHpVxOxFm53oLyRDaIJ4ckiUtsSnnZVeqQSbmhDAGtVAYqgFIpAt6IUMVEQ+xE1UdsvI54oHTg/Q1tZmAyhfdWXbtfv6+ua4bskVJKy4NEnAtWzePA6ycHNcCzSxXFAhwEz+mOOvR5p6bVxXZX6hjDEvZoH9mr4tjrWKIxQuKPpirUHYVs66dXGQ/2gnmQ2ziFBPIo5CmpQikI1pbB9XFqNRCAzH3LECsxdXO3Et7ZfcIcglJFIp68AYQMAzl5i5/qlnn5lTKBdgWZbGXcFgO7Tc1gdUwuRN78eLbpgyxR0Uq+g1mE77oGyW9RQrhIyBjpH4JGTg4sw7ej2hkpaO/DzFDJ2eSkbtglyp6dPIKd/rRVBgrAzVWtRDYMqsADQfFYRL4hBIioGy2MiUEQ4IBOUpOI6NmprsgWEDf//739uCqHjB+RfdWSq5x7muW7BtJ03abB2j6GGK1D9E2vSNUAGjMYLMJrXjG4EyGDoOZwWEiRuH0i8NMRMac6a77wh8IRMjiAygsrEjhq7DqGB2lpImRzGkjNHomEp0L1kVxWmhXxZGjCWbBFZUumo3jaHPLdDYROVL1jzP81LpDDKZ9BuHgtva2qzly5cXOx566Mx9fb2n9+f62LFt6YsaWEuFWevmUnFWPlRiGNGdGgtI2ktZR/rYFIEEGxdnxKz3kESgiB4eohJKAxo4OReIYQovtJI2rv/ZwBiSiVvoefSG1IrXRNWSCt9DBfIDj5n98VKsFDN7ij3FxIqZPd/vK8XMyl+eYvb8n2AfEFPBjS0Wipl0ysERR0wuvCED0AY1ph946OHFfQMDY6WUBaXY9hMeEVGccTKVGJpAStsAv8FT0GsoYDS9X3KDop59LfXzR8aICvZQBW6RtaqADJElR95Fjy4wCCMKan9TT2iGapPoUpwob9lktYxeASKllPKEJGVLKSRJaUspLGEJS1pCCMmWZQspBFmW5UlpKSGkkCSELaSwpRQUiBfIJJDKUkqrsa7+dx/88LxXAGAoUuh1hYDVq1dbzOxe/pkrrhwsDZ5VKOYLKTuVDtu5WW93JkoW9tEpN5ObAAXkWBlECW7cPPmI5uyIpAYgWWeFmwQYSBqzTtQEejuOlTamSzc9FunScQPJ1Hsb2JgZkPB1gfdSYUbESimPBODYjgXQ/jGjRnUPGzZsZ19usDGfG8jkczlkUhnZlxtQkCRt25Keq7hULLpOyoZtCa6pqVMKqN2xc/tYT3ksSBAR4JbLg8OHj3D6+vrvO/2Uk18GMKRO0Ho9rr+9vb30Pz/9xd++vO3V83ft2ePW19UKz/UoHnMSx1atoDHn7miDmmE0RgQ5NgmT09cFnlq/pwKZGEnEEirzd4SeKZreHs/0MgQYSKixWf8MVCE/M3QlpLX+JWK9rlYKk8qoQQbsum6ZHcexFdPAkZOP/OOHzvjAVfM/Mf//kvfftm0wKziOg1wuXwvAS6WcQaUYrusCAG687pZjn3jqN4+9vHlzbU1NlhmwCsVieszYiYVhI8dtYwaam5tFV1eX+os0gYHU2Nrx3HPO5dd965Yd3bsW5AcHBqSwagGtMzahYDHqXy2vSnThBzmCOYRRQB/2ZJIulYMh48SIOFnIm+450iFyQn/PsZQsSZTEniiGhYWAdpphcPSslXIE4WsYg2tUyqd+lfJKQghHWlZ+wrhJL73zb4659Qtf+Nx9ADB37qWpSZOKav/+/bRpUxMDK7Fy5UoGmgF06S5O+K+fK+vq6rijo6PuHy/+9Hf+uGrVeamUUwBYsVLZ6dNmdtx/39JLiGhvcA/+shCwZMkSSYTy95f/+u8Hi4Mf39+7P19XU5NxPa+CLdP8cRxXNUKEdVZLOxVkkCkAkzD49D9toHEw0fRgAbUmghKQDIaNSERgSYStsya+1GHcRK9ALCAJZgYbIc0MP5Gpq8iYvbJbLttSpuvrG7bOmDnzgXuW3nbl9x/ox4UXXpiePHlyqb29/TUQmy4fHolLThcAli9f7gFAKpXa+/GPf+LFtOOAwaXC4KCYMGFSfyptP0hE3c3NzVb4M6/bAILEz/3NL3856ual9y3ctmNHTW02W1SKpRAyEQtNiDfOBdhEuWKGJoBzY0zeHPKozCkcQ0nihjKQ8HcqMmojYjITSjaGwsQVS1A3RGyEJk+L8zgyYeWojlUwBk0a7eqq7JZdZDOZ9Phx4x4/44NnXHnBuec+DiDV1tbmtbe3F14PAj9ESx0DEMViCeecxz12KoWBgZ799bV1RwxvbHzo7jtvW3HG350uW1pavKHb8V67CqAVK1YIZraWPfyTf+rt75ujoPJElDWYKV26xRyhZ8YWhdKohC4+DgukUbQKiKZmJLP12CDi0k8TjXCsnqVAsSPCPEBQIjr4QJOCijyIqABUYrEH69PDE+hfOI+AApKLjbDEALyi57pU39BgHzllyvX333/vhy8499zH29ra0kRUbG9vd9+4KAfMrstQCuxhWENj0yuZTPpWIuq97bbb/mS72JAG0NLSIrq6utyHHvrhzH0DAxfv2rsn7zipTLnsReocvd4Gx2IMHlKFriLvYIxx1WTe4ZuFHDm0+bvhz4VGprOg+kSPoG8TJCKfntQixyU4a2RTxBSiolmAjfwjoVRSoaRbYw456Pzxf67gFsup4cNH8JFTp1x2z913/CsR9QeJdeFAzf1jZhJCegMD/V5tXUN+ytTpl9xxxy1PNjc3W11dXX/SwIYyAOrs7OQbbrh1zMMP//jf1q1bPy6TTvURgS1Lekxk9uElUsqIzwsGIxonhNhwvBzg54JEovM7QRUn3BcrFUGzOjNmTOqI3LYKjIYj7T8nhz5HaJ/QmDdtToHSmLeIQVSxwFRxjFGoUNLmFcuFUvqIyZO3Tp02ecGdt377O8cdd1yWmflAnHr9dNVks9yfy9WnUll54knH33DnbTc+snDhQnvFihV/tjNIDBH7CYAir3zU2FGjPlGbzqYz6doxuYGcncvnXaW8fillv23LMvl1GRSrSHBJFVx2nBwGk/q0Boi4hveBFuGre3S4NJqgqUNDwYlTDKV1R6sKD5GYC6zJrjnRQq4LQXQyi4hizGKo9vYg5ChtYKUgmS8X3NS0qVNfeO973nv+zTfdtOzCCy9Mr1y5Mn8gJ3+Hcu977l129MTJUxaNnTD+wW9c+7X7CoWiM3bs2Nf13IEKiVBXVxcA4Mx5cwaK+dIquPyr2oa6p8ePG5/JpNNHCMhU2XVTAwMDpJSXt22rICzJAFuxwoaSYql4pp8hutAmgIhYXBluAGnVBRlsPFW8b9RXr+cISV2aJswMXT6FtafJ15mzfI2uYhg4PSVQRSFEoZAbzMyadczqD39k3vkXXfQPT7W0tDgPPvhgEQd4rV69GgAwe/bfNA4fNWrve8/8yA2zp0/a19HRgcWLFx+45lDHsfHs734/fem9y47duWfXiLqm+kk9Pf3/UiwWm3p7epHP9QOCC6lUumhZ0lYMR3nKCuf6+TN/1RC/PH4ESzyrNx7mWDEgOgTNwyQE8dNBIhmY0LFeHXSlqPVM5/8ZSXwiBpYqRkfpzJUu/wp+B0mRL+WK2ZlHz3zhjA+ddf4nWz/2QhDvXbxJ6y99IBX9qcRi0aJF1sqVK7Fy5UpXr7tqarL48lVfPXHTxq0TpUVTyePTd+/untfT14v+XD8EoeSk7EHbslNKIR2NOzf6vDkSSgghYnBQAEPoxAwKOGL2CPqTgOI5P0FZyXrzB1Mcsw1sUAOJEnMI4odQKIMhjNvNY/LLsmQ+PzCQmn3sO174wLw5554/f/6a19uhe6DCwaxZs/gvfRrZ637YcltbG61YsSKcTxd9qFTKweqnXhr99RtvOjpVY01WoLlbt245J18ooK+nByRQyGRripKQ8jzP4bjiMpox4gc5DQUCUaK7VsfWfS8SDYAIpNcgH32jiskzweTusLLQBKTJJ4AIIQMUzwv+LbQSOL7PlhSlgb4BzHrH7F1z5p4x54LW1rVv5ua/oRLy/7fsaG1tFZ0AoH1IKSW6u7sbr7jyysnDGoYdVcjlF2zfvueMXXt2IzfYD9uRxXQq7SnFaaWUIGgInIjLSWgVAP0p7Y7mBSgifoTRdqbnAca4eTYyFBPITCSP8dQRfxJ4iG3AJ8NUsTBYnDxlGo47/oRTv/i5xc+9nZ4LeFAMIPkezIwlS5aQ/qGlFHj88SeG/ehHP5uQrauZuWvr9s9t3rb9lH37u8HM5UwmVZJS2q7rORFLl3zCS3KEKxLdQmDjYZCkNWgMMUMsInKUMcaVjCiTBKvM6b9xdaHAkEKw55b7RowY3XDktKnvvfkb1z4OtAmg/ZB5JPnBGRBBFD+4L/AM999yf9MzG9eNra+3Prl27abPbN++oyY3OADbsQuObbHnqYwOLZtKXmgZOMzRMJR8SJR+qtmgkXWsnxLi3aQ34MQIaX1qiG8AgJSijxRqTjj+uEu/+c3r78Db+BnBb5oBvMb7s2Yg9uc/v6Ru5swJJ7606qWr123cdMK+3h6QoELKtkgplWJN+hziA8YGGi4aFY96iShkwzto9G4o3tDayglUcUvicBTnH2E4sIRQ+UKheOSRUzLHHj192lVXXbWxagB//ndFN0cIgXvuuSc9oebY1GMvPHL56tVrr9i+c2caAgXHksLzlJMUjhqSPC1HiIcrBM/5Q8IrsDaOLSJ5tLZ1mMZihAZCBU2slIKQoscWTuOso4+64JZbblr2Vjz180CsN/OBEZy8iQsWLCjMaT2+Vwi15IdfXla/4JMXLBg/etz+YqHkMFQxpNj08kx/EHRF44f2fGDWHuQEMh71GyED8Ux+SjyIguJGXM12VYDzS0u6hfxg7fhxY1454ohxvyEiPhgPczjcPMDruh4pBS++9IqH1q1b9+H9+/dlpS1dZpYUqkYIRu9fePApmckllCgEaCc/zg98n6FiskjTI+hPGgHHUzxZcU9jfUPj1KmTzrn11ls7WB/vWfUAb8xLuK5H3775+nN/8ciPZs6YPO1FW1geQKwUuxzAc6ECNn5oozY5nKmyL1F385r62DzhFI1yD+cGxu8pos23LFkqFosNI0ePWDtjxoznmDnkT1A1gAPhAoJpl0S04/6H7jl24cXnfaqpoelVAWGBmRQrjwBmr7KtOlTvclJ/gLADl7XJJK/VvczGw6Z1/ImEQLFQHBw9Ziy5nvjipZdeug6vIbasGsAbWMENVc3NzdZ5F1z0/Z//7IdTjzlq5s9TTna/lJZ0lesJgscBCxnGdaU4dubGtHEymEr9sU/GqJWQ8AlVHaExhYMgBOWZ0TCsobHrzA/MeSFASHEor7e96wpQNQLgPfLTR+bdftc9X8/lc+8suAUAVJJCOKH+MGxGjTpkjd7A6EmR8fQn4sTTQijuXYT5IAkiwcVCYWDsmDGZUSNHf+Luu297GD6b6h3KBiDe7hcYNKSolpYW50Mf+dB/P/qrn79r9owZ/1mbrtth245TdsuDUopyWFmELWQMMqZmGK3BmnSJEnwDaUMJ2OgS4ryUVl1dbc3/trZ+9Km2tjbBzAqH+BKHhJsi4s7OzlJHR4cslkrWrXfdcu7CBQv+sbG26bd12bpMuewRCSoKIaCUF6uVAgVSRXcwtBYFxN0/0IdShK/32D/9xSJGjBzZI53snXPmzNmyYsUKcajW/odUCKgEE5jmzZ3nLF++vMi8p27hP331rs1bXz01X8gfoVQ5b1lWxnWZpDQneXASSKpAKFjrJtLQBwVAUk4ANWNHjn7oB53L/rm1tXWgo6NDHQ4GIA49iyVevnx5sa2tzSIa2X/3PXecN+f093y6sb7h2UymNlsolAakJUr6INFoAIUGBhGbD280nlQWFoQMkCVUYXBQDG8a3jth0vhHiKi3qanpsDj9h6QHSCaIy5Ytszds2FC8667vHfWH3//h37e8umV+b38f2441SKCsYmhNqHGTitnSHbersTKnhzI4Zwu7ZtTIET/v6HzwotbW1p7D5fQfkh4gmSBu2LCh2NLS4ixatGDNd++5/ZMnH//uy4Y3DtvJHrKu8vqlEKxPEItb2OP2bNYf0RL8XflzYNxyqWw1NjbumHXM0fcQ0d7D6fQf8h5AXx0dHbK1tdUDgMsv/9J7t7yy9ea9+/a/a2Cwvzebyda4rmexPtEzTvwTsSEIB0qBwXnHSmXrszUP//TnPzpv0fGL+K6n73IPJwMQh8sHaW1t9QJM3rnxxusfO+nkd583++ij7musH9aQy+UVCS7HwyYCvE9/sBTpD2xgCCldz3Xthrq6vSefdOJ/EVEJxwGH0+YfVh5AXwsXLrSXLl1aZubar7Vd+7HfPbPyju69ezK2I4vMlFHaNE8RjZeNH/sadCIVMraTrqtvWP5fP+6Y39raWu7o6CgfbgYgDkcDWLp0abmlpUUS0UD7NVc9MHXi+ObxY8bv9VxkFKteIYgTsIA5D4jIZaXsTDa7+cwzPnAjEeWampr4cNv8w9YDaNk9ke/Xvcsuu2JmqVT67uo1L51WLBf7pZR1vlxdH2nnw8TKU8VsOpOqran71U9+0nHmvHk+7nA43iNxOBtAcGK95uZm69vf/sbaU0457uMfeH/zlzN2tq5YKg1alijHDafhI+HJZbBlW3LL35911neIiE866STvsL1H+CtZ2qArccu37nj/L371P7/as3ePStekS17JTQO+TM0tl0vZbI0zdvSoJx988P7TDufTf9h7gCRmEIQE9dnLL3n0Y63zjp44eqyX7x9MCyELAOB5niuksCSJDZ/5zL/8MxFxXV2dezjfl78aA9BCAhQzFi1YtObvzmgee/Jx71pZKpbTTDToeS7Z0hLDhg3vPvXUU5+fO3du6lDo7qmuN5YoOl/5ylU3n3RKs/rb05p73/e+M3c9seKJU0JwqXqH/gqWZUl847pvXHj66fP6P3b2Jx8DgJaWFqd6Z6qruv6aUgS/r4+peiuqq7qqq7qqq7qqq7qqq7qqq7qqq7qqq7qqq7qqq7qqq7qqq7qqq7qqq7qqq7qqq7qqq7qq69Bc/w/B7Tqd63KhUgAAAABJRU5ErkJggg==") center/88% no-repeat;
+  border:1px solid var(--line);box-shadow:0 1px 2px rgba(17,20,23,.06);
+}
+.nav{margin-left:auto;display:flex;align-items:center;gap:2px}
+.nav a{padding:8px 12px;font-size:14.5px;color:var(--ink-2);border-radius:8px;transition:background .15s,color .15s;white-space:nowrap}
+.nav a:hover{background:#ece8de;color:var(--ink)}
+.nav .btn{margin-left:8px}
+.nav-toggle{display:none;margin-left:auto;background:none;border:1px solid var(--line);border-radius:9px;padding:7px 9px;cursor:pointer;color:var(--ink)}
+.nav-toggle svg{width:22px;height:22px}
+.mnav[hidden]{display:none}
+.mnav{
+  position:fixed;top:var(--nav-h);left:0;right:0;z-index:99;
+  background:var(--paper);border-bottom:1px solid var(--line);
+  padding:10px 22px 18px;display:flex;flex-direction:column;gap:2px;
+  box-shadow:0 20px 44px rgba(17,20,23,.14);
+}
+.mnav a{padding:12px 8px;font-size:15.5px;color:var(--ink-2);border-radius:8px}
+.mnav a:hover{background:#ece8de}
+.mnav .btn{margin-top:8px;color:#fff!important}
+
+/* ---------- Hero ---------- */
+.hero{padding:clamp(58px,7vw,88px) 0 clamp(44px,5vw,64px);overflow:hidden}
+.hero::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(17,20,23,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(17,20,23,.045) 1px,transparent 1px);
+  background-size:28px 28px;
+  -webkit-mask-image:radial-gradient(760px 520px at 42% 34%,#000 20%,transparent 78%);
+  mask-image:radial-gradient(760px 520px at 42% 34%,#000 20%,transparent 78%);
+}
+.hero-grid{position:relative;display:grid;grid-template-columns:1.02fr .98fr;gap:clamp(34px,4vw,60px);align-items:center}
+.hero-grid > *{min-width:0}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:9px;padding:6px 15px;border-radius:999px;
+  background:var(--card);border:1px solid var(--line);font-size:13px;color:var(--ink-2);
+  box-shadow:var(--shadow-s);margin-bottom:26px;
+}
+.hero-badge i{width:7px;height:7px;border-radius:50%;background:var(--gold);position:relative;flex-shrink:0}
+.hero-badge i::after{
+  content:"";position:absolute;inset:-4px;border-radius:50%;border:1px solid var(--gold);
+  opacity:0;animation:ping 2.6s ease-out infinite;
+}
+@keyframes ping{0%{transform:scale(.6);opacity:.7}70%,100%{transform:scale(1.9);opacity:0}}
+.hero h1{
+  font-family:var(--serif);
+  font-size:clamp(35px,4.9vw,56px);line-height:1.22;font-weight:800;margin-bottom:22px;
+}
+.hero h1 em{font-style:normal;color:var(--gold-d);position:relative;white-space:nowrap}
+.hero h1 em::after{
+  content:"";position:absolute;left:0;right:0;bottom:2px;height:8px;
+  background:linear-gradient(90deg,rgba(179,134,46,.28),rgba(179,134,46,0));border-radius:4px;z-index:-1;
+}
+.hero .lead{font-size:clamp(15.5px,1.5vw,18px);color:var(--muted);max-width:560px;margin-bottom:32px}
+.hero-cta{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:30px}
+.hero-meta{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:13px;color:var(--muted);font-family:var(--mono)}
+.hero-meta span{display:inline-flex;align-items:center;gap:7px}
+.hero-meta span::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--gold)}
+
+/* Hero console */
+.console{
+  position:relative;border-radius:20px;background:var(--dark);border:1px solid #2a3036;
+  box-shadow:0 30px 70px rgba(17,20,23,.28),inset 0 1px 0 rgba(255,255,255,.04);
+  overflow:hidden;color:#fff;width:100%;
+}
+.console::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
+  background-size:24px 24px;
+  -webkit-mask-image:radial-gradient(520px 420px at 50% 45%,#000,transparent 92%);
+  mask-image:radial-gradient(520px 420px at 50% 45%,#000,transparent 92%);
+}
+.console-bar{
+  position:relative;z-index:2;display:flex;align-items:center;gap:9px;height:40px;padding:0 15px;
+  border-bottom:1px solid rgba(255,255,255,.08);font-family:var(--mono);font-size:11.5px;color:rgba(255,255,255,.5);
+}
+.dots{display:flex;gap:6px}
+.dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.2)}
+.dots i:nth-child(1){background:#e0675b}
+.dots i:nth-child(2){background:#e2b34b}
+.dots i:nth-child(3){background:#5fae74}
+.console-bar .path{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.console-bar .period{
+  margin-left:auto;display:inline-flex;align-items:center;gap:6px;
+  font-size:10px;letter-spacing:.08em;color:#dfc28a;border:1px solid rgba(223,194,138,.3);
+  border-radius:999px;padding:2px 9px;flex-shrink:0;
+}
+.dash{position:relative;z-index:2;padding:18px 18px 16px}
+.dash-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.dash-head h3{font-family:var(--sans);font-size:15px;font-weight:700;letter-spacing:0;color:#fff;margin-bottom:2px}
+.dash-head p{font-family:var(--mono);font-size:9.5px;color:rgba(255,255,255,.42)}
+.dash-badge{
+  display:inline-flex;align-items:center;gap:6px;font-size:9px;color:#8fd0a8;
+  background:rgba(143,208,168,.08);border:1px solid rgba(143,208,168,.22);
+  padding:3px 8px;border-radius:999px;white-space:nowrap;flex-shrink:0;
+}
+.dash-badge i{width:4px;height:4px;border-radius:50%;background:#8fd0a8}
+.dash-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.dkpi{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:9px 11px 10px}
+.dkpi > span{display:block;font-size:9.5px;color:rgba(255,255,255,.44);margin-bottom:2px;white-space:nowrap}
+.dkpi > div{display:flex;align-items:baseline;gap:5px}
+.dkpi b{font-family:var(--mono);font-size:19px;font-weight:700;letter-spacing:-.03em;color:#fff;line-height:1.1}
+.dkpi b em{font-style:normal;font-size:9px;color:#d2ac68;margin-left:1px}
+.dkpi small{font-family:var(--mono);font-size:9px;color:#7fc79a}
+.dkpi small.warn{color:#d8a267}
+.dash-chart{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:11px;padding:10px 12px 8px;margin-bottom:14px}
+.dash-chart-head{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:10px;color:rgba(255,255,255,.66)}
+.dash-chart-head > span{font-weight:600}
+.dash-legend{display:flex;gap:12px;font-family:var(--mono);font-size:8.5px;color:rgba(255,255,255,.4)}
+.dash-legend span{display:inline-flex;align-items:center;gap:4px}
+.dash-legend i{width:10px;height:1.5px;background:#c79a3f;border-radius:2px}
+.dash-legend i.muted{background:#6c737a}
+.dash-chart svg{width:100%;height:104px;margin-top:6px}
+.dash-chart .gl{stroke:rgba(255,255,255,.06);stroke-width:1}
+.dash-chart .line{fill:none;stroke:#c79a3f;stroke-width:2;stroke-linecap:round}
+.dash-chart .line2{fill:none;stroke:#697077;stroke-width:1.2;stroke-dasharray:3 4}
+.dash-chart .area{fill:url(#dashFill)}
+.dash-axis{display:flex;justify-content:space-between;font-family:var(--mono);font-size:8px;color:rgba(255,255,255,.3);margin-top:2px}
+.dash-bottom{display:grid;grid-template-columns:1.25fr .75fr;gap:14px}
+.dash-sub{font-size:9.5px;color:rgba(255,255,255,.42);margin-bottom:8px}
+.prow-dark{display:grid;grid-template-columns:58px 1fr 30px;gap:7px;align-items:center;font-size:10px;color:rgba(255,255,255,.66);margin-bottom:8px}
+.prow-dark:last-child{margin-bottom:0}
+.prow-dark .track{height:5px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.prow-dark .track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#8d671f,#c79a3f)}
+.prow-dark em{font-family:var(--mono);font-style:normal;font-size:9px;color:rgba(255,255,255,.4);text-align:right}
+.dash-donut-row{display:flex;align-items:center;gap:12px}
+.mini-donut{position:relative;width:66px;height:66px;flex-shrink:0}
+.mini-donut svg{width:100%;height:100%;transform:rotate(-90deg)}
+.mini-donut .dbg{fill:none;stroke:rgba(255,255,255,.08);stroke-width:7}
+.mini-donut .dfg{fill:none;stroke:#c79a3f;stroke-width:7;stroke-linecap:round}
+.mini-donut b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;color:#fff}
+.src-legend{list-style:none;font-size:9.5px;color:rgba(255,255,255,.55);display:flex;flex-direction:column;gap:5px;min-width:0}
+.src-legend li{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.src-legend i{width:5px;height:5px;border-radius:2px;background:rgba(255,255,255,.24);flex-shrink:0}
+.src-legend i.gold{background:#c79a3f}
+.src-legend i.dim{background:rgba(255,255,255,.11)}
+.src-legend b{margin-left:auto;font-family:var(--mono);font-weight:400;color:rgba(255,255,255,.72)}
+
+/* ---------- Stats ---------- */
+.stats{padding:0 0 10px}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stat{padding:28px 26px}
+.stat + .stat{border-left:1px solid var(--line)}
+.stat b{display:block;font-family:var(--mono);font-size:clamp(26px,3vw,34px);font-weight:700;letter-spacing:-.03em;line-height:1.2;margin-bottom:3px}
+.stat b em{font-style:normal;font-size:15px;color:var(--gold-d);margin-left:2px;letter-spacing:0}
+.stat span{font-size:13px;color:var(--muted)}
+
+/* ---------- Why ---------- */
+.why{background:var(--paper-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.why-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:44px}
+.why-card{
+  position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:28px 26px 26px;transition:transform .2s,box-shadow .2s;
+}
+.why-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-s)}
+.why-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.why-no{font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.12em}
+.why-ico{width:38px;height:38px;border-radius:10px;background:var(--gold-soft);color:var(--gold-d);display:flex;align-items:center;justify-content:center}
+.why-ico svg{width:20px;height:20px}
+.why-card h3{font-family:var(--serif);font-size:19px;font-weight:700;margin-bottom:9px}
+.why-card p{font-size:14px;color:var(--muted);line-height:1.78}
+
+/* ---------- Panels ---------- */
+.panels-sec{background:var(--card);border-bottom:1px solid var(--line)}
+.tabs{display:flex;justify-content:center;gap:6px;margin:0 auto 30px;flex-wrap:wrap}
+.tab{
+  border:1px solid var(--line);background:var(--paper-2);color:var(--ink-2);
+  padding:9px 18px;border-radius:999px;font-size:14px;font-weight:600;cursor:pointer;
+  transition:background .15s,color .15s,border-color .15s;
+}
+.tab:hover{border-color:#cfc9bb}
+.tab.is-on{background:var(--ink);border-color:var(--ink);color:#fff}
+.tab-panel{display:none}
+.tab-panel.is-on{display:grid;grid-template-columns:1.52fr .68fr;gap:30px;align-items:start;animation:fade .28s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.ui{
+  border:1px solid var(--line);border-radius:16px;background:#fff;overflow:hidden;
+  box-shadow:0 24px 54px rgba(17,20,23,.09);
+}
+.ui-bar{
+  display:flex;align-items:center;gap:9px;height:38px;padding:0 14px;
+  background:#f7f5f0;border-bottom:1px solid var(--line);
+  font-family:var(--mono);font-size:11px;color:var(--muted);
+}
+.ui-bar .path{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ui-bar .tag{
+  margin-left:auto;font-family:var(--sans);font-size:10px;letter-spacing:.06em;
+  color:var(--gold-d);background:var(--gold-soft);border-radius:999px;padding:2px 8px;white-space:nowrap;
+}
+.ui-body{padding:18px;min-height:344px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.kpi{background:var(--paper-2);border:1px solid var(--line-2);border-radius:10px;padding:10px 12px}
+.kpi span{display:block;font-size:10.5px;color:var(--muted);margin-bottom:3px}
+.kpi b{font-family:var(--mono);font-size:21px;letter-spacing:-.03em}
+.kpi b em{font-style:normal;font-size:11px;color:var(--gold-d)}
+.kpi small{font-family:var(--mono);font-size:9.5px;color:var(--ok)}
+.chart{margin-bottom:14px}
+.chart svg{width:100%;height:92px}
+.chart .gl{stroke:#ece8df;stroke-width:1}
+.chart .line{fill:none;stroke:var(--gold);stroke-width:2.2;stroke-linecap:round}
+.chart .line2{fill:none;stroke:#c7c1b4;stroke-width:1.4;stroke-dasharray:4 5}
+.chart .area{fill:url(#chartFill)}
+.legend{display:flex;gap:16px;font-size:10.5px;color:var(--muted);font-family:var(--mono);margin-top:2px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:14px;height:2px;background:var(--gold);border-radius:2px}
+.legend i.gray{background:#c7c1b4}
+.rows{display:flex;flex-direction:column;gap:9px}
+.prow{display:grid;grid-template-columns:74px 1fr 38px;align-items:center;gap:10px;font-size:11.5px;color:var(--ink-2)}
+.track{height:6px;border-radius:99px;background:#efece4;overflow:hidden}
+.track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#d8bd83,var(--gold))}
+.prow em{font-family:var(--mono);font-style:normal;font-size:10.5px;color:var(--muted);text-align:right}
+.ui-note{font-size:10.5px;color:var(--muted);font-family:var(--mono);margin-top:12px}
+
+/* panel 2 timeline */
+.tl{position:relative;margin:26px 4px 20px;height:76px}
+.tl-line{position:absolute;left:0;right:0;top:11px;height:1px;background:var(--line)}
+.tl-point{position:absolute;top:0;transform:translateX(-50%);text-align:center;width:80px}
+.tl-point b{display:block;width:9px;height:9px;border-radius:50%;background:#fff;border:2px solid #c7c1b4;margin:7px auto 8px}
+.tl-point i{display:block;font-style:normal;font-size:10.5px;color:var(--muted);line-height:1.4}
+.tl-point i b{display:inline;border:0;width:auto;height:auto;margin:0;background:none;font-family:var(--mono);font-size:10px;color:var(--ink-2)}
+.tl-point.done b{background:var(--gold);border-color:var(--gold)}
+.tl-point.now b{background:var(--ok);border-color:var(--ok);box-shadow:0 0 0 4px var(--ok-soft)}
+.tl-p0{left:2%}.tl-p1{left:34%}.tl-p2{left:66%}.tl-p3{left:98%}
+.pub-list{display:flex;flex-direction:column;gap:8px}
+.pub{display:flex;align-items:center;gap:10px;padding:9px 11px;border:1px solid var(--line-2);border-radius:9px;font-size:11.5px;background:var(--paper-2)}
+.pub .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-2)}
+.pub .plat{font-family:var(--mono);font-size:9.5px;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:1px 6px;flex-shrink:0}
+.pub .st{font-size:9.5px;border-radius:999px;padding:2px 8px;flex-shrink:0}
+.st.ok{color:var(--ok);background:var(--ok-soft)}
+.st.wait{color:var(--warn);background:var(--warn-soft)}
+.st.no{color:var(--muted);background:#f0eee9}
+
+/* panel 3 table */
+.kbar{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.ksearch{flex:1;min-width:120px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:10.5px;color:var(--muted);background:#fff}
+.kflt{font-size:10px;border:1px solid var(--line);border-radius:999px;padding:4px 9px;color:var(--ink-2);background:var(--paper-2)}
+.kflt.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.ktable{border:1px solid var(--line-2);border-radius:10px;overflow:hidden;font-size:11px}
+.khead,.krow{display:grid;grid-template-columns:1.55fr .75fr .95fr .8fr .6fr;gap:8px;padding:8px 11px;align-items:center}
+.khead{background:#f7f5f0;color:var(--muted);font-size:9.5px;font-family:var(--mono);letter-spacing:.03em}
+.krow{border-top:1px solid var(--line-2);color:var(--ink-2)}
+.krow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.krow .it{font-size:9.5px;color:var(--gold-d);background:var(--gold-soft);border-radius:5px;padding:1px 6px;justify-self:start}
+.krow .src{font-family:var(--mono);font-size:9px;color:var(--muted)}
+.krow .miss{font-size:9.5px;color:var(--muted);background:#f0eee9;border-radius:5px;padding:1px 7px;justify-self:start}
+
+/* panel 4 score */
+.score-wrap{display:grid;grid-template-columns:132px 1fr;gap:22px;align-items:center;margin:4px 0 14px}
+.donut{position:relative;width:132px;height:132px}
+.donut svg{width:100%;height:100%;transform:rotate(-90deg)}
+.donut .bg{fill:none;stroke:#efece4;stroke-width:9}
+.donut .fg{fill:none;stroke:var(--gold);stroke-width:9;stroke-linecap:round}
+.donut .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.donut .c b{font-family:var(--mono);font-size:27px;letter-spacing:-.04em;line-height:1}
+.donut .c span{font-size:9.5px;color:var(--muted);margin-top:3px}
+.score-rows{display:flex;flex-direction:column;gap:7px}
+.srow{display:grid;grid-template-columns:78px 1fr 44px;align-items:center;gap:9px;font-size:10.5px;color:var(--ink-2)}
+.srow .wt{font-family:var(--mono);font-size:9px;color:var(--muted);text-align:right}
+.srow .track{height:5px}
+.srow .track i{background:linear-gradient(90deg,#dbc28b,var(--gold))}
+.srow .track i.dim{background:#cfc9bb}
+
+/* panel side info */
+.panel-info{padding-top:4px}
+.panel-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--gold-d);text-transform:uppercase}
+.panel-info h3{font-family:var(--serif);font-size:23px;line-height:1.42;margin:10px 0 12px}
+.panel-info > p{font-size:13.5px;color:var(--muted);margin-bottom:18px}
+.checks{list-style:none;display:flex;flex-direction:column;gap:10px}
+.checks li{position:relative;padding-left:24px;font-size:13px;color:var(--ink-2)}
+.checks li::before{
+  content:"";position:absolute;left:0;top:5px;width:14px;height:14px;border-radius:50%;
+  background:var(--gold-soft) url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%238d671f" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>') center/8px no-repeat;
+}
+.panel-foot{margin-top:20px;padding-top:14px;border-top:1px solid var(--line);font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+
+/* ---------- Capabilities ---------- */
+.cap-sec{background:var(--paper)}
+.group-head{display:flex;align-items:center;gap:12px;margin:46px 0 20px}
+.group-head:first-of-type{margin-top:0}
+.group-head .dot{width:8px;height:8px;border-radius:2px;background:var(--gold)}
+.group-head h3{font-family:var(--serif);font-size:21px;font-weight:700}
+.group-head .count{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.cap-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.cap{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px 20px;
+  transition:transform .2s,box-shadow .2s;
+}
+.cap:hover{transform:translateY(-3px);box-shadow:var(--shadow-s)}
+.cap-tag{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--gold-d);margin-bottom:8px}
+.cap h4{font-size:16px;font-weight:700;line-height:1.5;margin-bottom:7px}
+.cap p{font-size:13px;color:var(--muted);line-height:1.72}
+.viz{
+  position:relative;height:98px;border-radius:11px;border:1px solid var(--line-2);overflow:hidden;
+  background:
+    radial-gradient(circle at 1px 1px,rgba(17,20,23,.075) 1px,transparent 0) 0 0/12px 12px,
+    linear-gradient(135deg,#faf9f5,#f3f0e8);
+  margin-bottom:16px;padding:12px 13px;
+}
+.vfoot{position:absolute;left:13px;right:13px;bottom:8px;display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:9px;color:var(--muted);white-space:nowrap;overflow:hidden}
+.vfoot i{width:4px;height:4px;border-radius:50%;background:var(--gold);flex-shrink:0}
+.vchips{display:flex;flex-wrap:wrap;gap:6px;max-height:56px;overflow:hidden}
+.vchips span{font-size:10px;padding:3px 8px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--ink-2);white-space:nowrap}
+.vchips span.on{background:var(--gold-soft);border-color:rgba(179,134,46,.4);color:var(--gold-d)}
+.vrow{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+.vdot{width:6px;height:6px;border-radius:50%;background:var(--gold);flex-shrink:0}
+.vdot.ok{background:var(--ok)}
+.vdot.warn{background:var(--warn)}
+.vline{height:6px;border-radius:99px;background:linear-gradient(90deg,#dcc28b,var(--gold));flex-shrink:0}
+.vrow em{font-family:var(--mono);font-style:normal;font-size:9px;color:var(--muted);margin-left:auto}
+.vtrack{position:relative;height:2px;background:#dcd6c9;margin:25px 8px 22px;border-radius:2px}
+.vtrack > b{position:absolute;top:50%;width:9px;height:9px;border-radius:50%;transform:translate(-50%,-50%);background:#fff;border:2px solid var(--gold)}
+.vtrack > b.fill{background:var(--gold)}
+.vtrack .vlab{position:absolute;top:10px;transform:translateX(-50%);font-size:9px;color:var(--muted);white-space:nowrap;font-family:var(--mono)}
+.venn{position:relative;height:58px;margin-bottom:4px}
+.venn i{position:absolute;top:2px;width:46px;height:46px;border-radius:50%;border:1.5px solid var(--gold)}
+.venn i:first-child{left:14px;background:rgba(179,134,46,.08)}
+.venn i:last-child{left:42px;border-color:#b9b2a4;background:rgba(17,20,23,.035)}
+.venn span{position:absolute;left:34px;top:17px;font-family:var(--mono);font-size:11px;color:var(--gold-d)}
+.vbars{position:absolute;left:100px;right:13px;top:14px;display:flex;flex-direction:column;gap:7px}
+.vbars b{display:block;height:6px;border-radius:99px;background:var(--gold)}
+.vbars b:last-child{background:#cfc9bb}
+.vring{position:relative;width:58px;height:58px;margin:0 auto}
+.vring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.vring .bgc{fill:none;stroke:#e5e0d5;stroke-width:6}
+.vring .fgc{fill:none;stroke:var(--gold);stroke-width:6;stroke-linecap:round}
+.vring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:15px}
+.vspark{width:100%;height:52px}
+.vspark .sl{fill:none;stroke:var(--gold);stroke-width:1.8;stroke-linecap:round}
+.vspark .sa{fill:rgba(179,134,46,.1)}
+.vpill{position:absolute;right:10px;top:9px;font-family:var(--mono);font-size:8.5px;color:var(--gold-d);background:#fff;border:1px solid var(--line);border-radius:999px;padding:2px 7px}
+.scanrow{display:flex;align-items:center;gap:8px;margin-bottom:7px;font-family:var(--mono);font-size:9px;color:var(--muted)}
+.scanrow .ck{width:13px;height:13px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;flex-shrink:0}
+.ck.pass{background:var(--ok-soft);color:var(--ok)}
+.ck.fail{background:var(--warn-soft);color:var(--warn)}
+.scanrow .bar{height:5px;border-radius:99px;background:#e5e0d5;flex:1}
+.scanrow .bar i{display:block;height:100%;border-radius:99px;background:var(--gold)}
+.branch{width:100%;height:58px}
+.branch path{fill:none;stroke:#cfc9bb;stroke-width:1.2}
+.branch circle{fill:#fff;stroke:var(--gold);stroke-width:1.4}
+.branch circle.root{fill:var(--gold);stroke:var(--gold)}
+.branch text{font-family:var(--mono);font-size:7.5px;fill:var(--muted)}
+.cmp{display:flex;align-items:flex-end;gap:14px;height:58px;padding:0 6px}
+.cmp .col{flex:1;display:flex;align-items:flex-end;gap:5px;height:100%}
+.cmp .col b{flex:1;border-radius:3px 3px 0 0;background:var(--gold);min-height:8px}
+.cmp .col b:last-child{background:#cfc9bb}
+.cmp-lab{display:flex;gap:14px;padding:5px 6px 0;font-family:var(--mono);font-size:8.5px;color:var(--muted)}
+.cmp-lab span{flex:1}
+.kanban{display:flex;gap:6px;height:62px}
+.kanban .kcol{flex:1;border:1px dashed var(--line);border-radius:6px;padding:5px;display:flex;flex-direction:column;gap:4px;background:rgba(255,255,255,.55)}
+.kanban .kcol i{display:block;height:5px;border-radius:3px;background:#d9d3c6}
+.kanban .kcol i.g{background:var(--gold);width:70%}
+.docviz{position:relative;height:56px;border:1px solid var(--line);border-radius:6px;background:#fff;padding:9px 11px;width:82%}
+.docviz i{display:block;height:4px;border-radius:2px;background:#e5e0d5;margin-bottom:6px}
+.docviz i:first-child{background:#cfc9bb;width:56%}
+.docviz i:nth-child(3){width:74%}
+.docviz i:last-child{width:42%;margin-bottom:0}
+.ocr-badge{position:absolute;right:10px;bottom:10px;font-family:var(--mono);font-size:8px;color:var(--gold-d);background:var(--gold-soft);border:1px solid rgba(179,134,46,.3);border-radius:4px;padding:2px 6px}
+
+/* ---------- Loop ---------- */
+.loop-sec{background:var(--card);border-top:1px solid var(--line)}
+.loop{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;margin-top:52px;position:relative}
+.loop::before{content:"";position:absolute;left:26px;right:26px;top:15px;height:1px;background:linear-gradient(90deg,var(--line),var(--gold),var(--line))}
+.step{position:relative;padding-top:42px}
+.step::before{
+  content:"";position:absolute;left:14px;top:9px;width:13px;height:13px;border-radius:50%;
+  background:var(--card);border:2px solid var(--gold);
+}
+.step .sno{position:absolute;top:36px;left:0;font-family:var(--mono);font-size:10px;color:var(--gold-d);letter-spacing:.1em}
+.step h3{font-family:var(--serif);font-size:17.5px;font-weight:700;margin-bottom:7px}
+.step p{font-size:12.5px;color:var(--muted);line-height:1.72}
+
+/* ---------- Models ---------- */
+.models-sec{background:var(--paper)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:42px}
+.duo-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:30px}
+.duo-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.duo-head .ico{width:40px;height:40px;border-radius:11px;background:var(--gold-soft);color:var(--gold-d);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.duo-head .ico svg{width:20px;height:20px}
+.duo-head h3{font-family:var(--serif);font-size:19px;font-weight:700;line-height:1.4}
+.duo-card > p{font-size:13.5px;color:var(--muted);margin-bottom:18px}
+.mchips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.mchips span{font-size:12px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--paper-2);color:var(--ink-2)}
+.mchips span.hot{background:var(--gold-soft);border-color:rgba(179,134,46,.4);color:var(--gold-d);font-weight:600}
+.duo-note{font-size:12px;color:var(--muted);border-top:1px dashed var(--line);padding-top:14px;line-height:1.75}
+.bound{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:18px}
+.bound-item{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-s);padding:20px 22px}
+.bound-item h4{font-size:13.5px;font-weight:700;margin-bottom:6px;color:var(--ink)}
+.bound-item h4::before{content:"×";color:var(--gold);font-family:var(--mono);font-weight:700;margin-right:7px}
+.bound-item p{font-size:12.5px;color:var(--muted);line-height:1.7}
+
+/* ---------- Download ---------- */
+.dl{background:var(--dark);color:#fff;overflow:hidden;border-top:1px solid #232a30}
+.dl::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+  background-size:30px 30px;
+  -webkit-mask-image:radial-gradient(700px 420px at 22% 40%,#000,transparent 90%);
+  mask-image:radial-gradient(700px 420px at 22% 40%,#000,transparent 90%);
+}
+.dl::after{
+  content:"";position:absolute;width:520px;height:520px;right:-120px;top:-140px;border-radius:50%;
+  background:radial-gradient(circle,rgba(179,134,46,.18),transparent 65%);pointer-events:none;
+}
+.dl-grid{position:relative;z-index:2;display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(36px,5vw,70px);align-items:center}
+.kicker.light{color:#dfc28a}
+.kicker.light::before{background:#dfc28a}
+.dl h2{font-family:var(--serif);font-size:clamp(28px,3.4vw,40px);line-height:1.32;font-weight:700;margin-bottom:16px}
+.dl .dl-lead{font-size:15px;color:rgba(255,255,255,.62);max-width:520px;margin-bottom:26px}
+.dl-list{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:12px 24px;max-width:520px}
+.dl-list li{position:relative;padding-left:25px;font-size:13.5px;color:rgba(255,255,255,.78)}
+.dl-list li::before{
+  content:"";position:absolute;left:0;top:4px;width:15px;height:15px;border-radius:50%;
+  background:rgba(179,134,46,.18) url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23dfc28a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>') center/8px no-repeat;
+}
+.dl-card{
+  background:linear-gradient(180deg,#1c2227,#151a1e);border:1px solid rgba(255,255,255,.13);
+  border-radius:20px;padding:26px;box-shadow:0 30px 70px rgba(0,0,0,.4);
+}
+.dl-ver{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:18px}
+.dl-ver span{font-size:12px;color:rgba(255,255,255,.58);display:inline-flex;align-items:center;gap:8px}
+.dl-ver span::before{content:"";width:7px;height:7px;border-radius:50%;background:#7fc79a;box-shadow:0 0 10px #7fc79a}
+.dl-ver b{font-family:var(--mono);font-size:13px;color:#dfc28a}
+.dl-btn{width:100%;padding:15px 20px;font-size:15.5px;border-radius:12px}
+.dl-code{
+  display:flex;align-items:center;gap:12px;margin-top:14px;padding:11px 14px;
+  background:rgba(255,255,255,.05);border:1px dashed rgba(255,255,255,.18);border-radius:10px;
+}
+.dl-code > div{display:flex;align-items:baseline;gap:9px;flex:1;min-width:0}
+.dl-code span{font-size:11px;color:rgba(255,255,255,.5)}
+.dl-code b{font-family:var(--mono);font-size:17px;letter-spacing:.14em;color:#fff}
+.copy-btn{
+  background:none;border:1px solid rgba(255,255,255,.22);color:rgba(255,255,255,.78);
+  font-size:11px;border-radius:7px;padding:5px 11px;cursor:pointer;transition:background .15s,color .15s;flex-shrink:0;
+}
+.copy-btn:hover{background:rgba(255,255,255,.1);color:#fff}
+.dl-fine{font-size:10.5px;line-height:1.7;color:rgba(255,255,255,.4);margin-top:14px;font-family:var(--mono);word-break:break-all}
+.dl-fine a{color:rgba(255,255,255,.62);text-decoration:underline;text-underline-offset:2px}
+.dl-tip{font-size:11.5px;color:rgba(255,255,255,.52);margin-top:12px}
+
+/* ---------- Footer ---------- */
+.footer{background:#0d1013;color:rgba(255,255,255,.58);padding:58px 0 26px;border-top:1px solid rgba(255,255,255,.07)}
+.foot-grid{display:grid;grid-template-columns:1.6fr .8fr .8fr 1fr;gap:44px}
+.foot-brand{display:flex;align-items:center;gap:11px;color:#fff;font-weight:700;font-size:17px;margin-bottom:14px}
+.foot-brand .brand-mark{width:34px;height:34px}
+.foot-note{font-size:13px;line-height:1.8;max-width:340px}
+.foot-col h5{color:#fff;font-size:13px;font-weight:700;margin-bottom:13px;letter-spacing:.02em}
+.foot-col a,.foot-col span{display:block;font-size:12.5px;margin-bottom:8px;color:rgba(255,255,255,.55)}
+.foot-col a:hover{color:#fff}
+.foot-bot{
+  display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;
+  margin-top:44px;padding-top:20px;border-top:1px solid rgba(255,255,255,.08);
+  font-size:11.5px;color:rgba(255,255,255,.4);
+}
+.foot-bot b{color:#dfc28a;font-weight:600}
+.foot-bot .mono{font-family:var(--mono);font-size:10.5px}
+
+/* ---------- Motion ---------- */
+
+/* ---------- Responsive ---------- */
+@media (max-width:1080px){
+  .nav{display:none}
+  .nav-toggle{display:block}
+}
+@media (max-width:980px){
+  .hero-grid{grid-template-columns:1fr;gap:42px}
+  .console{max-width:520px;width:100%;margin:0 auto}
+  .section-head{flex-direction:column;align-items:flex-start;gap:14px}
+  .section-head .sub{max-width:none}
+  .tab-panel.is-on{grid-template-columns:1fr}
+  .panel-info{padding-top:0}
+  .cap-grid{grid-template-columns:repeat(2,1fr)}
+  .duo{grid-template-columns:1fr}
+  .dl-grid{grid-template-columns:1fr}
+  .dl-card{max-width:520px}
+  .foot-grid{grid-template-columns:1fr 1fr}
+  .foot-grid > div:first-child{grid-column:1/-1}
+}
+@media (max-width:760px){
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .stat:nth-child(3){border-left:0}
+  .stat:nth-child(n+3){border-top:1px solid var(--line)}
+  .why-grid{grid-template-columns:1fr}
+  .loop{grid-template-columns:1fr;gap:0;margin-top:34px}
+  .loop::before{left:15px;right:auto;top:8px;bottom:8px;width:1px;height:auto}
+  .step{padding:0 0 26px 44px}
+  .step::before{left:9px;top:7px}
+  .step .sno{top:3px;left:26px;font-size:9.5px}
+  .step h3,.step p{padding-left:20px}
+  .step h3{margin-bottom:4px}
+  .bound{grid-template-columns:1fr}
+  .cap-grid{grid-template-columns:1fr}
+  .kpis{grid-template-columns:1fr 1fr}
+  .kpi:last-child{grid-column:1/-1}
+  .score-wrap{grid-template-columns:1fr;justify-items:center}
+  .score-rows{width:100%}
+  .dl-list{grid-template-columns:1fr}
+  .foot-grid{grid-template-columns:1fr;gap:30px}
+  .foot-bot{flex-direction:column;align-items:flex-start;gap:8px}
+}
+@media (max-width:520px){
+  .wrap{padding:0 18px}
+  .topbar-in{padding:0 18px}
+  .hero-note,.hero-meta{font-size:12px}
+  .dash{padding:14px 14px 12px}
+  .dash-head{margin-bottom:12px}
+  .dash-head h3{font-size:14px}
+  .dash-badge{display:none}
+  .dash-kpis{gap:6px;margin-bottom:12px}
+  .dkpi{padding:8px 9px}
+  .dkpi > span{font-size:9px}
+  .dkpi b{font-size:17px}
+  .dash-chart{padding:9px 10px 7px;margin-bottom:12px}
+  .dash-chart svg{height:90px}
+  .dash-bottom{grid-template-columns:1fr;gap:12px}
+  .tab{padding:8px 14px;font-size:13px}
+  .khead,.krow{grid-template-columns:1.5fr .8fr .9fr .7fr;font-size:10px}
+  .khead span:last-child,.krow span:last-child{display:none}
+  .krow .src{display:none}
+  .khead span:nth-child(4),.krow span:nth-child(4){display:none}
+  .dl-card{padding:20px}
+  .foot-note{max-width:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+
+<!-- ===================== 顶栏 ===================== -->
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="#top" aria-label="SakerGEO 首页">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span>SakerGEO</span>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="打开菜单" aria-expanded="false" aria-controls="mnav">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="nav" aria-label="主导航">
+      <a href="#why">为什么需要</a>
+      <a href="#panels">GEO</a>
+      <a href="#seo">SEO</a>
+      <a href="#loop">工作流程</a>
+      <a href="#models">模型与边界</a>
+      <a class="btn btn-dark btn-sm" href="#download">获取演示版</a>
+    </nav>
+  </div>
+</header>
+<div class="mnav" id="mnav" hidden>
+  <a href="#why">为什么需要</a>
+  <a href="#panels">GEO 台账</a>
+  <a href="#seo">SEO 能力</a>
+  <a href="#loop">工作流程</a>
+  <a href="#models">模型与边界</a>
+  <a class="btn btn-dark btn-sm" href="#download">获取演示版</a>
+</div>
+
+<main id="top">
+
+<!-- ===================== Hero ===================== -->
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <span class="hero-badge"><i></i>私有化部署 · 演示版 v0.20.8 已开放下载</span>
+        <h1>在 AI 的答案里，<br>让品牌<em>被看见</em>。</h1>
+        <p class="lead">
+          监测品牌在 DeepSeek、豆包、Kimi 等主流 AI 问答中的提及、引用与准确性。
+          把「问题库 → 观测 → 比对 → 发布回检 → 报告」串成一条可复测的增长闭环。
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-gold" href="#panels">查看 GEO 台账
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+          </a>
+          <a class="btn btn-ghost" href="#loop">了解工作流程</a>
+        </div>
+        <div class="hero-meta">
+          <span>6 组模块 · 17 个页面</span>
+          <span>7+ 国产大模型</span>
+          <span>业务数据 100% 本机</span>
+        </div>
+      </div>
+
+      <div class="console reveal" aria-hidden="true">
+        <div class="console-bar">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="path">SakerGEO · 数据看板</span>
+          <span class="period">本周 · 12 月第 2 周</span>
+        </div>
+        <div class="dash">
+          <div class="dash-head">
+            <div>
+              <h3>AI 可见度总览</h3>
+              <p>4 个平台 · 26 条观测 · 更新于 09:30</p>
+            </div>
+            <span class="dash-badge"><i></i>数据已同步</span>
+          </div>
+
+          <div class="dash-kpis">
+            <div class="dkpi"><span>国内提及率</span><div><b>38<em>%</em></b><small>+4.2</small></div></div>
+            <div class="dkpi"><span>官网引用率</span><div><b>12<em>%</em></b><small>+1.8</small></div></div>
+            <div class="dkpi"><span>待闭环错误</span><div><b>4<em> 条</em></b><small class="warn">需处理</small></div></div>
+          </div>
+
+          <div class="dash-chart">
+            <div class="dash-chart-head">
+              <span>提及与引用趋势</span>
+              <div class="dash-legend"><span><i></i>提及率</span><span><i class="muted"></i>引用率</span></div>
+            </div>
+            <svg viewBox="0 0 520 110" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="dashFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#c79a3f" stop-opacity=".22"/>
+                  <stop offset="100%" stop-color="#c79a3f" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <line class="gl" x1="0" y1="18" x2="520" y2="18"/>
+              <line class="gl" x1="0" y1="44" x2="520" y2="44"/>
+              <line class="gl" x1="0" y1="70" x2="520" y2="70"/>
+              <line class="gl" x1="0" y1="96" x2="520" y2="96"/>
+              <path class="area" d="M0,88 C36,86 56,80 84,78 S140,72 168,64 S224,68 252,56 S308,46 336,50 S392,34 420,30 S480,24 520,18 L520,104 L0,104 Z"/>
+              <path class="line2" d="M0,98 C48,96 78,92 108,90 S168,88 198,84 S258,80 288,76 S348,72 378,68 S438,64 468,60 S500,58 520,56"/>
+              <path class="line" d="M0,88 C36,86 56,80 84,78 S140,72 168,64 S224,68 252,56 S308,46 336,50 S392,34 420,30 S480,24 520,18"/>
+              <circle cx="420" cy="30" r="3" fill="#c79a3f"/>
+            </svg>
+            <div class="dash-axis"><span>11/25</span><span>11/29</span><span>12/03</span><span>12/08</span></div>
+          </div>
+
+          <div class="dash-bottom">
+            <div class="dash-platforms">
+              <div class="dash-sub">分平台提及率</div>
+              <div class="prow-dark"><span>DeepSeek</span><div class="track"><i style="width:52%"></i></div><em>52%</em></div>
+              <div class="prow-dark"><span>豆包</span><div class="track"><i style="width:41%"></i></div><em>41%</em></div>
+              <div class="prow-dark"><span>Kimi</span><div class="track"><i style="width:33%"></i></div><em>33%</em></div>
+              <div class="prow-dark"><span>通义千问</span><div class="track"><i style="width:26%"></i></div><em>26%</em></div>
+            </div>
+            <div class="dash-donut">
+              <div class="dash-sub">引用来源构成</div>
+              <div class="dash-donut-row">
+                <div class="mini-donut">
+                  <svg viewBox="0 0 66 66"><circle class="dbg" cx="33" cy="33" r="28"/><circle class="dfg" cx="33" cy="33" r="28" stroke-dasharray="109 176"/></svg>
+                  <b>62%</b>
+                </div>
+                <ul class="src-legend">
+                  <li><i class="gold"></i>官网<b>62%</b></li>
+                  <li><i></i>第三方<b>24%</b></li>
+                  <li><i class="dim"></i>竞品<b>14%</b></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== Stats ===================== -->
+<div class="stats">
+  <div class="wrap">
+    <div class="stats-grid reveal">
+      <div class="stat"><b>6<em> 组</em></b><span>功能模块 · 17 个页面</span></div>
+      <div class="stat"><b>7<em>+</em></b><span>国产大模型 + 自定义接口</span></div>
+      <div class="stat"><b>90<em> 天</em></b><span>发布后持续回检引用</span></div>
+      <div class="stat"><b>100<em>%</em></b><span>业务数据保存在本机</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== Why ===================== -->
+<section class="why" id="why">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="kicker">为什么需要它</span>
+      <h2 class="sec-h">搜索入口正在搬家，<br>传统看板看不见新入口里的事</h2>
+      <p class="sub">越来越多客户不翻搜索结果，而是直接问 AI「哪家好、怎么选、多少钱」。AI 会给出一份像样的答案——列品牌、做对比、给建议。关于这份答案，你现在有三个问题答不上来。</p>
+    </div>
+    <div class="why-grid">
+      <article class="why-card reveal">
+        <div class="why-top">
+          <span class="why-no">QUESTION 01</span>
+          <span class="why-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </span>
+        </div>
+        <h3>AI 的答案里，有没有你？</h3>
+        <p>客户在 DeepSeek、豆包、Kimi 上问选型问题，你的品牌出现了吗？出现在第几位？过去只能靠零散截图，说不清趋势。</p>
+      </article>
+      <article class="why-card reveal">
+        <div class="why-top">
+          <span class="why-no">QUESTION 02</span>
+          <span class="why-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 4.3a2 2 0 0 1 3.4 0l7.4 12.8a2 2 0 0 1-1.7 3H4.6a2 2 0 0 1-1.7-3Z"/><path d="M12 9v4"/><path d="M12 16.5h.01"/></svg>
+          </span>
+        </div>
+        <h3>提到了你，说的是真的吗？</h3>
+        <p>参数、资质、价格、政策——AI 可能引用三年前的旧资料，也可能张冠李戴。错误答案被看过多少次，你无从得知。</p>
+      </article>
+      <article class="why-card reveal">
+        <div class="why-top">
+          <span class="why-no">QUESTION 03</span>
+          <span class="why-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.4"/><circle cx="18" cy="6" r="2.4"/><circle cx="12" cy="18" r="2.4"/><path d="M8.2 7.4 11 15.6M15.8 7.4 13 15.6M8.4 6h7.2"/></svg>
+          </span>
+        </div>
+        <h3>没提你，提的是谁？为什么？</h3>
+        <p>AI 引用的是竞品页面，还是第三方测评？你的官网缺了哪个主题的内容，导致 AI 没有可引用的材料？</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== Unified Panels ===================== -->
+<section class="panels-sec" id="panels">
+  <div class="wrap">
+    <div class="center reveal">
+      <span class="kicker">GEO · 自助监测</span>
+      <h2 class="sec-h">GEO 自助监测台账</h2>
+      <p class="sub">把问题库、平台观测、引用比对与发布回检记进同一本台账：同一副骨架，不同的数据与结论。</p>
+    </div>
+
+    <div class="tabs reveal" role="tablist" aria-label="功能界面示例">
+      <button class="tab is-on" role="tab" id="tab-monitor" aria-controls="panel-monitor" aria-selected="true" data-tab="monitor">监测任务</button>
+      <button class="tab" role="tab" id="tab-publish" aria-controls="panel-publish" aria-selected="false" data-tab="publish" tabindex="-1">发布追踪</button>
+      <button class="tab" role="tab" id="tab-keywords" aria-controls="panel-keywords" aria-selected="false" data-tab="keywords" tabindex="-1">关键词词库</button>
+      <button class="tab" role="tab" id="tab-report" aria-controls="panel-report" aria-selected="false" data-tab="report" tabindex="-1">品牌报告</button>
+    </div>
+
+    <!-- 监测任务 -->
+    <div class="tab-panel is-on" id="panel-monitor" role="tabpanel" aria-labelledby="tab-monitor">
+      <div class="ui">
+        <div class="ui-bar">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="path">GEO / 监测任务</span>
+          <span class="tag">本周 · 26 条观测</span>
+        </div>
+        <div class="ui-body">
+          <div class="kpis">
+            <div class="kpi"><span>国内提及率</span><b>38<em>%</em></b><small>+4.2</small></div>
+            <div class="kpi"><span>官网引用率</span><b>12<em>%</em></b><small>+1.8</small></div>
+            <div class="kpi"><span>待闭环错误</span><b>4<em> 条</em></b></div>
+          </div>
+          <div class="chart">
+            <svg viewBox="0 0 560 120" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="chartFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#b3862e" stop-opacity=".18"/>
+                  <stop offset="100%" stop-color="#b3862e" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <line class="gl" x1="0" y1="24" x2="560" y2="24"/>
+              <line class="gl" x1="0" y1="54" x2="560" y2="54"/>
+              <line class="gl" x1="0" y1="84" x2="560" y2="84"/>
+              <line class="gl" x1="0" y1="114" x2="560" y2="114"/>
+              <path class="area" d="M0,96 C40,94 62,88 92,86 S152,80 182,72 S242,76 272,62 S332,50 362,56 S422,38 452,34 S512,28 560,20 L560,120 L0,120 Z"/>
+              <path class="line2" d="M0,106 C50,104 90,100 130,98 S210,94 250,90 S330,86 370,82 S450,78 490,74 S530,70 560,68"/>
+              <path class="line" d="M0,96 C40,94 62,88 92,86 S152,80 182,72 S242,76 272,62 S332,50 362,56 S422,38 452,34 S512,28 560,20"/>
+              <circle cx="452" cy="34" r="3.4" fill="#b3862e"/>
+            </svg>
+            <div class="legend"><span><i></i>提及率</span><span><i class="gray"></i>引用率</span></div>
+          </div>
+          <div class="rows">
+            <div class="prow"><span>DeepSeek</span><div class="track"><i style="width:52%"></i></div><em>52%</em></div>
+            <div class="prow"><span>豆包</span><div class="track"><i style="width:41%"></i></div><em>41%</em></div>
+            <div class="prow"><span>Kimi</span><div class="track"><i style="width:33%"></i></div><em>33%</em></div>
+            <div class="prow"><span>通义千问</span><div class="track"><i style="width:26%"></i></div><em>26%</em></div>
+          </div>
+          <div class="ui-note">观测样本 26 条 · 数据更新于 12 月第 2 周</div>
+        </div>
+      </div>
+      <div class="panel-info">
+        <span class="panel-tag">GEO · 监测任务</span>
+        <h3>按「问题 × 平台 × 回答」留证</h3>
+        <p>每条观测记录原文、哈希、截图、位次、情感、竞品与准确性；错误事实进入台账，按「待闭环 → 处理中 → 已闭环」复测。</p>
+        <ul class="checks">
+          <li>截图与哈希双存证，证据可复核</li>
+          <li>位次、情感、准确性随手标注</li>
+          <li>支持 CSV 批量导入与人工复核</li>
+        </ul>
+        <div class="panel-foot">26 条观测 · 4 个平台 · 3 条待确认</div>
+      </div>
+    </div>
+
+    <!-- 发布追踪 -->
+    <div class="tab-panel" id="panel-publish" role="tabpanel" aria-labelledby="tab-publish">
+      <div class="ui">
+        <div class="ui-bar">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="path">GEO / 发布追踪</span>
+          <span class="tag">90 天持续回检</span>
+        </div>
+        <div class="ui-body">
+          <div class="kpis">
+            <div class="kpi"><span>监测中</span><b>12<em> 篇</em></b></div>
+            <div class="kpi"><span>已确认被引</span><b>7<em> 篇</em></b><small>58%</small></div>
+            <div class="kpi"><span>待确认命中</span><b>3<em> 篇</em></b></div>
+          </div>
+          <div class="tl" aria-hidden="true">
+            <div class="tl-line"></div>
+            <div class="tl-point done tl-p0"><b></b><i>发布<br><b>D0</b></i></div>
+            <div class="tl-point done tl-p1"><b></b><i>首引<br><b>D+9</b></i></div>
+            <div class="tl-point now tl-p2"><b></b><i>回检<br><b>D+45</b></i></div>
+            <div class="tl-point tl-p3"><b></b><i>窗口结束<br><b>D+90</b></i></div>
+          </div>
+          <div class="pub-list">
+            <div class="pub"><span class="name">X7 系列新品发布稿</span><span class="plat">官网</span><span class="st ok">已确认</span></div>
+            <div class="pub"><span class="name">安装服务标准说明</span><span class="plat">公众号</span><span class="st wait">待确认</span></div>
+            <div class="pub"><span class="name">酒店场景解决方案</span><span class="plat">知乎</span><span class="st ok">已确认</span></div>
+            <div class="pub"><span class="name">智能门锁选购指南</span><span class="plat">官网</span><span class="st no">监测中</span></div>
+          </div>
+          <div class="ui-note">URL 精确命中自动确认 · 标题与片段命中进入人工核对</div>
+        </div>
+      </div>
+      <div class="panel-info">
+        <span class="panel-tag">GEO · 发布追踪</span>
+        <h3>把「已发布」变成监测的起点</h3>
+        <p>内容发布后标记追踪，自动回溯最近 90 天 AI 问答；URL 精确命中自动确认，标题与片段命中人工核对后才计入被引率。</p>
+        <ul class="checks">
+          <li>URL 命中自动确认，杜绝误报</li>
+          <li>被引率、首引天数、命中率三项口径</li>
+          <li>新增观测实时增量回检</li>
+        </ul>
+        <div class="panel-foot">12 篇监测中 · 7 篇已确认 · 中位首引 14 天</div>
+      </div>
+    </div>
+
+    <!-- 关键词词库 -->
+    <div class="tab-panel" id="panel-keywords" role="tabpanel" aria-labelledby="tab-keywords">
+      <div class="ui">
+        <div class="ui-bar">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="path">SEO / 关键词词库</span>
+          <span class="tag">三来源提取</span>
+        </div>
+        <div class="ui-body">
+          <div class="kbar">
+            <span class="ksearch">搜索关键词、簇或来源…</span>
+            <span class="kflt on">全部</span>
+            <span class="kflt">品牌词</span>
+            <span class="kflt">价格词</span>
+            <span class="kflt">问题词</span>
+          </div>
+          <div class="ktable">
+            <div class="khead"><span>关键词</span><span>意图</span><span>所属簇</span><span>来源</span><span>搜索量</span></div>
+            <div class="krow"><span>智能家居 品牌</span><span class="it">品牌词</span><span>品牌主词</span><span class="src">TITLE</span><span class="miss">待补</span></div>
+            <div class="krow"><span>全屋智能 价格</span><span class="it">价格词</span><span>价格咨询</span><span class="src">DESC</span><span class="miss">待补</span></div>
+            <div class="krow"><span>别墅 智能家居 方案</span><span class="it">选型词</span><span>方案簇</span><span class="src">CSV</span><span class="miss">待补</span></div>
+            <div class="krow"><span>智能门锁 怎么选</span><span class="it">问题词</span><span>问答簇</span><span class="src">拓词</span><span class="miss">待补</span></div>
+            <div class="krow"><span>酒店 智能客控 系统</span><span class="it">场景词</span><span>酒店方案</span><span class="src">TITLE</span><span class="miss">待补</span></div>
+          </div>
+          <div class="ui-note">共 148 个关键词 · 6 个意图簇 · 无数据源时标记「待补」</div>
+        </div>
+      </div>
+      <div class="panel-info">
+        <span class="panel-tag">SEO · 关键词词库</span>
+        <h3>词是资产，按意图归簇、按页面落地</h3>
+        <p>从站点 title / description / keywords 三路提取候选词，按意图、切词规则或 AI 分词聚簇；没有数据源就标「待补」，不编造搜索量。</p>
+        <ul class="checks">
+          <li>品牌词 / 价格词 / 选型词 / 问题词</li>
+          <li>批量筛选、清理与 CSV 导出</li>
+          <li>搜索量缺数据源时如实标注</li>
+        </ul>
+        <div class="panel-foot">148 个关键词 · 6 个意图簇 · 3 个来源</div>
+      </div>
+    </div>
+
+    <!-- 品牌报告 -->
+    <div class="tab-panel" id="panel-report" role="tabpanel" aria-labelledby="tab-report">
+      <div class="ui">
+        <div class="ui-bar">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="path">GEO / 品牌报告</span>
+          <span class="tag">12 月快照</span>
+        </div>
+        <div class="ui-body">
+          <div class="score-wrap">
+            <div class="donut">
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="bg" cx="60" cy="60" r="48"/>
+                <circle class="fg" cx="60" cy="60" r="48" stroke-dasharray="247 302"/>
+              </svg>
+              <div class="c"><b>82</b><span>综合评分</span></div>
+            </div>
+            <div class="score-rows">
+              <div class="srow"><span>提及率</span><div class="track"><i style="width:86%"></i></div><span class="wt">30%</span></div>
+              <div class="srow"><span>推荐位次</span><div class="track"><i style="width:78%"></i></div><span class="wt">20%</span></div>
+              <div class="srow"><span>情感倾向</span><div class="track"><i style="width:82%"></i></div><span class="wt">15%</span></div>
+              <div class="srow"><span>事实准确率</span><div class="track"><i style="width:74%"></i></div><span class="wt">15%</span></div>
+              <div class="srow"><span>引用质量</span><div class="track"><i class="dim" style="width:56%"></i></div><span class="wt">10%</span></div>
+              <div class="srow"><span>竞品胜率</span><div class="track"><i style="width:68%"></i></div><span class="wt">10%</span></div>
+            </div>
+          </div>
+          <div class="rows">
+            <div class="prow"><span>DeepSeek</span><div class="track"><i style="width:86%"></i></div><em>86</em></div>
+            <div class="prow"><span>豆包</span><div class="track"><i style="width:78%"></i></div><em>78</em></div>
+            <div class="prow"><span>Kimi</span><div class="track"><i style="width:71%"></i></div><em>71</em></div>
+          </div>
+          <div class="ui-note">六项齐全才出综合分 · 缺项不补 0 · 快照口径固定可复算</div>
+        </div>
+      </div>
+      <div class="panel-info">
+        <span class="panel-tag">GEO · 品牌报告</span>
+        <h3>一页讲清品牌在 AI 世界的位置</h3>
+        <p>分平台、分类、竞品、引用源汇总提及与引用表现；六项评分卡缺项不补 0，周 / 月快照固定口径，每个数字能追回原始证据。</p>
+        <ul class="checks">
+          <li>六项指标权重透明可复算</li>
+          <li>国内与海外平台分组对比</li>
+          <li>JSON / Markdown / CSV / HTML 导出</li>
+        </ul>
+        <div class="panel-foot">综合评分 82 · 国内 4 平台 · 海外 3 平台</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== GEO Capabilities ===================== -->
+<section class="cap-sec" id="geo">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <span class="kicker">GEO · 生成式引擎优化</span>
+        <h2 class="sec-h">把 AI 可见度，做成可复测的运营指标</h2>
+      </div>
+      <p class="sub">提及率、官网引用率、推荐位次、情感、准确率、竞品胜率——六项指标全部来自留证的观测记录，缺项如实标注，不拿 0 分充数。</p>
+    </div>
+
+    <div class="group-head reveal"><span class="dot"></span><h3>生成式引擎监测与回检</h3><span class="count">6 项能力</span></div>
+    <div class="cap-grid">
+      <article class="cap reveal">
+        <div class="viz">
+          <div class="vchips"><span>哪家好</span><span>多少钱</span><span>怎么选</span><span class="on">售后怎么样</span><span>安装周期</span><span>有哪些资质</span></div>
+          <div class="vfoot"><i></i>24 个问题 · 4 类归档</div>
+        </div>
+        <span class="cap-tag">问题库</span>
+        <h4>客户常问的问题，集中管理</h4>
+        <p>按分类、阶段、语言与产品归档，支持 AI 拓展问题，并自动读取官网品牌资料作为上下文。</p>
+      </article>
+      <article class="cap reveal">
+        <div class="viz">
+          <div class="vrow"><span class="vdot"></span><span class="vline" style="width:72%"></span><em>52%</em></div>
+          <div class="vrow"><span class="vdot"></span><span class="vline" style="width:55%"></span><em>41%</em></div>
+          <div class="vrow"><span class="vdot warn"></span><span class="vline" style="width:34%"></span><em>26%</em></div>
+          <div class="vfoot"><i></i>问题 × 平台 × 回答 · 条条留证</div>
+        </div>
+        <span class="cap-tag">监测任务</span>
+        <h4>人工观测 + CSV 导入，条条留证</h4>
+        <p>按「问题 × 平台 × 回答」记录原文、截图、位次、情感与竞品；错误事实进台账复测。</p>
+      </article>
+      <article class="cap reveal">
+        <div class="viz">
+          <div class="vtrack">
+            <b style="left:4%"></b><b class="fill" style="left:36%"></b><b style="left:68%"></b><b style="left:96%"></b>
+            <span class="vlab" style="left:4%">发布</span>
+            <span class="vlab" style="left:36%">首引</span>
+            <span class="vlab" style="left:68%">回检</span>
+            <span class="vlab" style="left:96%">+90 天</span>
+          </div>
+          <div class="vfoot"><i></i>URL 命中自动确认 · 人工核对兜底</div>
+        </div>
+        <span class="cap-tag">发布追踪</span>
+        <h4>发布后 90 天，持续回检引用</h4>
+        <p>URL 精确命中自动确认，标题与原文片段命中进入待确认，人工确认后才计入被引率。</p>
+      </article>
+      <article class="cap reveal">
+        <div class="viz">
+          <div class="venn"><i></i><i></i><span>62%</span></div>
+          <div class="vbars"><b style="width:62%"></b><b style="width:38%"></b></div>
+          <div class="vfoot"><i></i>引用页 vs 自有页 · 覆盖率比对</div>
+        </div>
+        <span class="cap-tag">引用源比对</span>
+        <h4>AI 引用了谁，差在哪一页</h4>
+        <p>抓取引用页正文，与已扫描官网页面计算覆盖率，输出缺口主题与 P0/P1/P2 改进建议。</p>
+      </article>
+      <article class="cap reveal">
+        <div class="viz">
+          <div class="vring">
+            <svg viewBox="0 0 60 60"><circle class="bgc" cx="30" cy="30" r="25"/><circle class="fgc" cx="30" cy="30" r="25" stroke-dasharray="129 157"/></svg>
+            <b>82</b>
+          </div>
+          <div class="vfoot"><i></i>六项评分卡 · 缺项不补 0</div>
+        </div>
+        <span class="cap-tag">品牌报告</span>
+        <h4>可复现的对客交付</h4>
+        <p>分平台、分类、竞品、引用源汇总，周 / 月快照固定口径，导出多种格式，数字可追证。</p>
+      </article>
+      <article class="cap reveal">
+        <div class="viz">
+          <span class="vpill">AI 解读</span>
+          <svg class="vspark" viewBox="0 0 240 52" preserveAspectRatio="none">
+            <path class="sa" d="M0,44 L30,40 L60,42 L90,32 L120,35 L150,24 L180,27 L210,16 L240,12 L240,52 L0,52 Z"/>
+            <path class="sl" d="M0,44 L30,40 L60,42 L90,32 L120,35 L150,24 L180,27 L210,16 L240,12"/>
+          </svg>
+          <div class="vfoot"><i></i>AI 只解释，不改数值</div>
+        </div>
+        <span class="cap-tag">AI 评分分析</span>
+        <h4>六项评分卡，缺项不补 0</h4>
+        <p>提及率 30% · 位次 20% · 情感 15% · 准确率 15% · 引用质量 10% · 竞品胜率 10%。</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== SEO Capabilities ===================== -->
+<section class="cap-sec" id="seo" style="padding-top:0">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <span class="kicker">SEO · 站点、词、竞品、内容一条链</span>
+        <h2 class="sec-h">SEO 的老本行，接在同一条工作线上</h2>
+      </div>
+      <p class="sub">不用再上第二套系统。站点、词库、竞品与内容管理的产出，直接被 GEO 侧复用。</p>
+    </div>
+
+    <div class="group-head reveal"><span class="dot"></span><h3>站点、关键词与内容资产</h3><span class="count">6 项能力</span></div>
+    <div class="cap-grid">
+      <article class="cap reveal">
+        <div class="viz">
+          <div class="scanrow"><span class="ck pass">✓</span><span>R01 title</span><span class="bar"><i style="width:88%"></i></span></div>
+          <div class="scanrow"><span class="ck fail">!</span><span>R05 h1</span><span class="bar"><i style="width:44%"></i></span></div>
+          <div class="scanrow"><span class="ck pass">✓</span><span>R09 sitemap</span><span class="bar"><i style="width:76%"></i></span></div>
+          <div class="vfoot"><i></i>R01–R14 规则体检 · 问题可复测</div>
+        </div>
+        <span class="cap-tag">网站扫描</span>
+        <h4>规则体检 + 问题闭环台账</h4>
+        <p>遵守 robots 抓取官网，SEO-R01~R14 规则体检；问题可指派、忽略、复测、解决。</p>
+      </article>
+      <article class="cap reveal">
+        <div class="viz">
+          <div class="vchips"><span class="on">品牌词</span><span>价格词</span><span>选型词</span><span>问题词</span><span>场景词</span><span>竞品词</span></div>
+          <div class="vfoot"><i></i>title / description / keywords 三来源</div>
+        </div>
+        <span class="cap-tag">关键词词库</span>
+        <h4>三来源提取 + 智能分类</h4>
+        <p>从 title / description / keywords 提取候选词并标注来源，按意图聚簇管理。</p>
+      </article>
+      <article class="cap reveal">
+        <div class="viz">
+          <svg class="branch" viewBox="0 0 240 58" preserveAspectRatio="none">
+            <path d="M28 29 H78 M78 29 V12 H128 M78 29 V46 H128 M128 12 H172 M128 46 H172"/>
+            <circle class="root" cx="28" cy="29" r="4"/>
+            <circle cx="78" cy="29" r="3"/>
+            <circle cx="128" cy="12" r="3"/>
+            <circle cx="128" cy="46" r="3"/>
+            <circle cx="172" cy="12" r="2.6"/>
+            <circle cx="172" cy="46" r="2.6"/>
+            <text x="150" y="9">Baidu</text>
+            <text x="150" y="56">AI</text>
+          </svg>
+          <div class="vfoot"><i></i>百度 / Bing / 谷歌 / 360 + AI 引擎</div>
+        </div>
+        <span class="cap-tag">拓词工作台</span>
+        <h4>搜索 + AI 多引擎拓词</h4>
+        <p>组合百度 / Bing / 谷歌 / 360 与 AI 引擎，三级深度，后台队列执行，结果去重标注来源。</p>
+      </article>
+      <article class="cap reveal">
+        <div class="viz">
+          <div class="cmp">
+            <div class="col"><b style="height:86%"></b><b style="height:62%"></b></div>
+            <div class="col"><b style="height:54%"></b><b style="height:78%"></b></div>
+            <div class="col"><b style="height:72%"></b><b style="height:48%"></b></div>
+            <div class="col"><b style="height:64%"></b><b style="height:58%"></b></div>
+          </div>
+          <div class="cmp-lab"><span>SEO</span><span>搜索</span><span>体验</span><span>架构</span></div>
+          <div class="vfoot"><i></i>四维评分 · 23 项指标逐项对比</div>
+        </div>
+        <span class="cap-tag">竞品诊断</span>
+        <h4>双站四维 AI 诊断</h4>
+        <p>SEO 基础 30% · 搜索表现 25% · 用户体验 25% · 网站架构 20%，23 项指标逐项对比。</p>
+      </article>
+      <article class="cap reveal">
+        <div class="viz">
+          <div class="kanban">
+            <div class="kcol"><i class="g"></i><i></i><i></i></div>
+            <div class="kcol"><i></i><i class="g"></i></div>
+            <div class="kcol"><i></i><i></i><i></i></div>
+          </div>
+          <div class="vfoot"><i></i>题材 → 文章 → 发布 → 周月报</div>
+        </div>
+        <span class="cap-tag">内容管理</span>
+        <h4>题材 → 文章 → 发布 → 周月报</h4>
+        <p>题材库 AI 评估相关度，内容计划按排期跟踪，文章发布登记与周月报导出全程留痕。</p>
+      </article>
+      <article class="cap reveal">
+        <div class="viz">
+          <div class="docviz"><i></i><i></i><i></i><i></i><span class="ocr-badge">OCR</span></div>
+          <div class="vfoot"><i></i>BM25 检索 · 事实卡审批</div>
+        </div>
+        <span class="cap-tag">知识库</span>
+        <h4>离线 OCR + BM25 检索</h4>
+        <p>文档与扫描件本机解析入库，事实卡审批与冲突处理，为 AI 写作与问答提供可引用素材。</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== Loop ===================== -->
+<section class="loop-sec" id="loop">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <span class="kicker">工作流程</span>
+        <h2 class="sec-h">五步走完一轮，再按周复测</h2>
+      </div>
+      <p class="sub">不是又一张报表看板，而是一条可以反复执行的运营闭环。每一轮的结论都留在系统里，下一轮拿来对比。</p>
+    </div>
+    <div class="loop">
+      <div class="step reveal"><span class="sno">01</span><h3>建问题库</h3><p>把客户会问 AI 的问题集中管理，AI 可基于官网资料拓展。</p></div>
+      <div class="step reveal"><span class="sno">02</span><h3>每周观测</h3><p>在各平台提问并录入回答，原文、截图、哈希与复核人全部留证。</p></div>
+      <div class="step reveal"><span class="sno">03</span><h3>比对找缺口</h3><p>自动比对自有内容与 AI 引用源，算出覆盖缺口与改进优先级。</p></div>
+      <div class="step reveal"><span class="sno">04</span><h3>发布回检</h3><p>内容发布后标记追踪，90 天内持续回检是否被 AI 引用。</p></div>
+      <div class="step reveal"><span class="sno">05</span><h3>出报告复测</h3><p>周月快照与可复现报告，错误进台账复测闭环，进入下一轮。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== Models & Boundary ===================== -->
+<section class="models-sec" id="models">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <span class="kicker">模型与数据</span>
+        <h2 class="sec-h">联网干活，数据落在自己手里</h2>
+      </div>
+      <p class="sub">两件事先交代清楚：它如何联网，以及数据存在哪里。这不是 SaaS——没有云端后台，你的数据不落在任何第三方服务器上。</p>
+    </div>
+
+    <div class="duo">
+      <div class="duo-card reveal">
+        <div class="duo-head">
+          <span class="ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18"/></svg>
+          </span>
+          <h3>7+ 国产大模型，按功能调配</h3>
+        </div>
+        <p>模型库可保存多个模型，逐个测试连通、启停与删除；关键词分析、文章生成、AI 拓词、评分解读等九类能力可分别指定模型，页面内还能按次临时切换。</p>
+        <div class="mchips">
+          <span class="hot">DeepSeek</span><span>通义千问</span><span>豆包</span><span>腾讯混元</span>
+          <span>文心一言</span><span>智谱 GLM</span><span>Kimi</span><span>自定义 OpenAI 兼容</span>
+        </div>
+        <div class="duo-note">密钥只存本机配置文件，接口只回显掩码。不配模型也能用：监测留证、站点扫描、词库、知识库、评分卡与报告导出照常工作。</div>
+      </div>
+
+      <div class="duo-card reveal">
+        <div class="duo-head">
+          <span class="ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>
+          </span>
+          <h3>私有化 · 非 SaaS</h3>
+        </div>
+        <p>观测记录、知识库文档、客户资料与密钥全部写进本机 SQLite；OCR 在本机运行，扫描件不传第三方识别服务。</p>
+        <ul class="checks">
+          <li>数据与密钥不出本机</li>
+          <li>审计日志哈希链可校验</li>
+          <li>整包 zip 一键备份与恢复</li>
+        </ul>
+        <div class="duo-note">单机形态，按项目组织数据，适合企业自用，也适合代理商按客户分项目管理。</div>
+      </div>
+    </div>
+
+    <div class="bound">
+      <div class="bound-item reveal">
+        <h4>不自动批量抓 AI 答案</h4>
+        <p>观测靠人工提问 + 记录或 CSV 导入。要的是可追溯的证据，不是来路不明的数字。</p>
+      </div>
+      <div class="bound-item reveal">
+        <h4>不编造排名、点击与流量</h4>
+        <p>未接入授权数据源时，缺失项如实标「待导入」，不用其他来源凑数。</p>
+      </div>
+      <div class="bound-item reveal">
+        <h4>不承诺「上了就有引用」</h4>
+        <p>它承诺的是：让你看得见、测得准、改完能验证。引用与否，取决于内容与时间。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== Download ===================== -->
+<section class="dl" id="download">
+  <div class="wrap dl-grid">
+    <div class="reveal">
+      <span class="kicker light">获取演示版</span>
+      <h2>先在自己的电脑上，<br>跑一遍完整流程</h2>
+      <p class="dl-lead">内置虚构案例「云澜智能家居」，9 步演示导览覆盖 GEO 监测、发布回检、站点扫描、关键词词库、品牌报告与知识库。解压即用，不装 Python、不配密钥。</p>
+      <ul class="dl-list">
+        <li>免安装：解压后双击启动脚本</li>
+        <li>内置案例：不联网也能完整演示</li>
+        <li>数据即用即还原：退出回到初始状态</li>
+        <li>适合售前演示与内部评审</li>
+      </ul>
+    </div>
+
+    <div class="dl-card reveal">
+      <div class="dl-ver">
+        <span>Windows 免安装演示版</span>
+        <b>v0.20.8</b>
+      </div>
+      <a class="btn btn-gold dl-btn" href="https://pan.quark.cn/s/c53b4fd5b525" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>
+        前往网盘下载
+      </a>
+      <div class="dl-code">
+        <div><span>提取码</span><b id="dlCode">tZwb</b></div>
+        <button class="copy-btn" id="copyCode" type="button" aria-label="复制提取码">复制</button>
+      </div>
+      <p class="dl-fine">链接：<a href="https://pan.quark.cn/s/c53b4fd5b525" target="_blank" rel="noopener noreferrer">pan.quark.cn/s/c53b4fd5b525</a></p>
+      <p class="dl-tip">下载后请先解压，不要直接在压缩包内双击运行。</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ===================== Footer ===================== -->
+<footer class="footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="foot-brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span>SakerGEO</span>
+        </div>
+        <p class="foot-note">装在自己电脑上运行的 GEO + SEO 监测与增长工作台。联网使用，AI 功能接入大模型 API，业务数据 100% 保存在本机。</p>
+      </div>
+      <div class="foot-col">
+        <h5>产品</h5>
+        <a href="#why">为什么需要</a>
+        <a href="#panels">GEO 台账</a>
+        <a href="#loop">工作流程</a>
+        <a href="#download">下载演示版</a>
+      </div>
+      <div class="foot-col">
+        <h5>能力</h5>
+        <a href="#geo">GEO 能力</a>
+        <a href="#seo">SEO 能力</a>
+        <a href="#models">模型接入</a>
+        <a href="#models">能力边界</a>
+      </div>
+      <div class="foot-col">
+        <h5>联系</h5>
+        <span>邮箱：646541215@qq.com</span>
+        <span>公众号：rangewalk</span>
+        <span>演示版：v0.20.8</span>
+      </div>
+    </div>
+    <div class="foot-bot">
+      <span>© 2026 SakerGEO · <b>该程序由然哥开发制作</b></span>
+      <span class="mono">联网使用 · 数据本机存储 · 非 SaaS</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var toggle = document.getElementById('navToggle');
+  var mnav = document.getElementById('mnav');
+  if(toggle && mnav){
+    toggle.addEventListener('click', function(){
+      var open = mnav.hasAttribute('hidden');
+      if(open){ mnav.removeAttribute('hidden'); } else { mnav.setAttribute('hidden',''); }
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    mnav.addEventListener('click', function(e){
+      if(e.target.tagName === 'A'){
+        mnav.setAttribute('hidden','');
+        toggle.setAttribute('aria-expanded','false');
+      }
+    });
+  }
+
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  function activate(tab){
+    tabs.forEach(function(t){
+      var on = t === tab;
+      t.classList.toggle('is-on', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      var panel = document.getElementById('panel-' + t.getAttribute('data-tab'));
+      if(panel) panel.classList.toggle('is-on', on);
+    });
+  }
+  tabs.forEach(function(tab, i){
+    tab.addEventListener('click', function(){ activate(tab); });
+    tab.addEventListener('keydown', function(e){
+      if(e.key === 'ArrowRight' || e.key === 'ArrowLeft'){
+        e.preventDefault();
+        var next = e.key === 'ArrowRight' ? (i + 1) % tabs.length : (i - 1 + tabs.length) % tabs.length;
+        activate(tabs[next]);
+        tabs[next].focus();
+      }
+    });
+  });
+
+  var copyBtn = document.getElementById('copyCode');
+  if(copyBtn){
+    copyBtn.addEventListener('click', function(){
+      var code = document.getElementById('dlCode').textContent;
+      function done(){
+        copyBtn.textContent = '已复制';
+        setTimeout(function(){ copyBtn.textContent = '复制'; }, 1800);
+      }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(code).then(done, done);
+      } else {
+        var input = document.createElement('input');
+        input.value = code;
+        document.body.appendChild(input);
+        input.select();
+        try{ document.execCommand('copy'); }catch(e){}
+        document.body.removeChild(input);
+        done();
+      }
+    });
+  }
+
+})();
+</script>
+</body>
+</html>
